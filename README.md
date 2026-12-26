@@ -72,9 +72,9 @@ There are two kinds of board, both opened from the Player boards page:
 3. In OBS, add a Browser source and paste the link as the URL. It opens with the controls hidden.
 4. To change it during a stream, copy a new link and use it as the source's URL, either by hand or [from Twitch chat](#update-a-party-from-twitch-chat). Or right-click the source, choose **Interact** and click the page to show the controls. Choose **Hide controls** when done.
 
-The controls and the card list open below the boards, never over them. To keep them off a party's stream, crop the bottom of the source in the scene. The controls say how many pixels to crop.
+The controls and the card list open below the boards, never over them. To keep them off a party's stream, crop the bottom of the source in the scene.
 
-Green **Crop lines** mark the same-size area around each Survivor on a party page, for showing one Survivor at a time from a cropped copy of the source. The controls list the crop for each board, and cropping to those numbers leaves the lines out. The lines show in OBS too, until you switch them off in the controls and copy a new link.
+Green **Crop lines** mark the same-size area around each Survivor on a party page, for showing one Survivor at a time from a cropped copy of the source. Crop just inside a line to leave it out. The lines show in OBS too, until you switch them off in the controls and copy a new link.
 
 To move a card, drag it to another slot, or click it and then click the slot. If that slot is full, the two cards swap. On a party board this also works between Survivors.
 

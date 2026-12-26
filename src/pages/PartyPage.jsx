@@ -75,7 +75,6 @@ export default function PartyPage({ partyId, setup, code }) {
     count: party.size,
     inventories: FULL_INVENTORIES,
   })
-  const belowBoards = Math.floor(pageSize.height - fit.height - 2 * EDGE)
 
   const areas = party.cropLines ? cropAreas(fit, EDGE) : []
 
@@ -301,23 +300,12 @@ export default function PartyPage({ partyId, setup, code }) {
                     </button>
                   )
                 })}
-                {areas[index] && (
-                  <p className="crop-numbers">
-                    Crop to this board: left {areas[index].left}, top {areas[index].top},
-                    right {pageSize.width - areas[index].left - areas[index].width},
-                    bottom {pageSize.height - areas[index].top - areas[index].height}
-                  </p>
-                )}
               </li>
             ))}
           </ul>
 
-          <p className="party-crop">
-            To keep everything below the boards off your stream, crop {belowBoards} pixels off the
-            bottom of an OBS source that is {pageSize.width} × {pageSize.height}.
-          </p>
           {tooLongForChat && (
-            <p className="party-crop warning" role="status">
+            <p className="party-warning" role="status">
               The OBS link is too long to paste in Twitch chat. Shorter names make it shorter. It
               still works if you paste it into OBS yourself.
             </p>
