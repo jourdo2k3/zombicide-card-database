@@ -41,9 +41,9 @@ a { color: var(--hazard); }
   padding: 16px 0; border-bottom: 1px solid var(--line);
 }
 .site-logo img { display: block; width: auto; height: 104px; }
-nav { display: flex; gap: 20px; }
-nav a { color: var(--text); text-decoration: none; padding: 6px 0; border-bottom: 3px solid transparent; }
-nav a:hover, nav a[aria-current] { border-color: var(--hazard); }
+.site-menu { display: flex; gap: 20px; }
+.site-menu a { color: var(--text); text-decoration: none; padding: 6px 0; border-bottom: 3px solid transparent; }
+.site-menu a:hover, .site-menu a[aria-current] { border-color: var(--hazard); }
 main { padding: 28px 0 48px; }
 main h1 { font-size: 2.4rem; margin-bottom: 18px; }
 .site-footer { padding: 20px 0 32px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; }
@@ -128,6 +128,11 @@ main h1 { font-size: 2.4rem; margin-bottom: 18px; }
    The controls sit below, so showing them leaves the cards in place. */
 .board { display: flex; flex-direction: column; height: 100vh; }
 .board .strip { flex: 1 1 auto; min-height: 0; overflow: auto; scrollbar-width: none; }
+/* On board pages the menu is a bar along the bottom, below the controls. */
+:is(.board, .party) > .site-menu {
+  flex: none; padding: 4px 12px; border-top: 1px solid var(--line); background: var(--ground);
+}
+.party > .site-menu { margin: -8px; }
 .show-controls { position: absolute; opacity: 0; pointer-events: none; }
 .show-controls:focus-visible { opacity: 1; z-index: 1; }
 .controls {
@@ -203,7 +208,7 @@ main h1 { font-size: 2.4rem; margin-bottom: 18px; }
    and every other size follows from it. */
 .party { position: relative; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
 .party-panel, .party .picker { flex: 1; min-height: 0; margin: 0 -8px -8px; }
-.party-panel { overflow: auto; background: var(--ground); }
+.party-panel { margin-bottom: 0; overflow: auto; background: var(--ground); }
 .party-status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: 40px; padding: 0 12px; }
 .party-status .button { min-height: 34px; padding: 2px 12px; }
 .party-members { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 8px 24px; padding: 8px 12px; }

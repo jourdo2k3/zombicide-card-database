@@ -3,6 +3,7 @@ import CardPicker from '../components/CardPicker.jsx'
 import CopyLink from '../components/CopyLink.jsx'
 import DraggedCard from '../components/DraggedCard.jsx'
 import Select from '../components/Select.jsx'
+import SiteMenu from '../components/SiteMenu.jsx'
 import Slot from '../components/Slot.jsx'
 import { FULL_INVENTORIES, getGame, hasHoard, slotIcon, slotIds } from '../data/games.js'
 import { addInPlay, currentLayout, emptySlot, placeCard, removeInPlay } from '../lib/board.js'
@@ -317,6 +318,7 @@ export default function PartyPage({ partyId, setup, code }) {
           )}
         </div>
       )}
+      {editing && !picking && <SiteMenu page="party" />}
 
       {dragging.drag && (
         <DraggedCard {...dragging} card={cardAt(fromSlotName(dragging.drag.from))} />

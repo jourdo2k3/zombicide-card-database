@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import logo from './assets/logo.webp'
+import SiteMenu from './components/SiteMenu.jsx'
 import { parseHash } from './lib/routes.js'
 import { useHash } from './lib/useHash.js'
 import BoardPage from './pages/BoardPage.jsx'
@@ -36,12 +37,7 @@ export default function App() {
         <a className="site-logo" href="#/">
           <img src={logo} alt={SITE_NAME} />
         </a>
-        <nav aria-label="Main">
-          <a href="#/" aria-current={route.page === 'cards' ? 'page' : undefined}>Cards</a>
-          <a href="#/boards" aria-current={route.page === 'boards' ? 'page' : undefined}>
-            Player boards
-          </a>
-        </nav>
+        <SiteMenu page={route.page} />
       </header>
       <main>{route.page === 'boards' ? <BoardsPage /> : <CardsPage query={route.query} />}</main>
       <footer className="site-footer">
