@@ -26,7 +26,7 @@ function filtersHash(filters) {
   return text ? `#/?${text}` : '#/'
 }
 
-// The decks and types among the cards that the tags and Hide Wounds leave.
+// The decks and types among the cards that the tags and Hide Wound Cards leave.
 function menuOptions({ game, expansion, hideWounds }) {
   const cards = filterCards(CARDS, { game, expansion, hideWounds })
   return {
@@ -106,7 +106,7 @@ export default function CardsPage({ query }) {
             type="checkbox" checked={filters.hideWounds}
             onChange={(event) => update({ hideWounds: event.target.checked })}
           />
-          Hide Wounds
+          Hide Wound Cards
         </label>
       </div>
       <div className="filters" role="search">

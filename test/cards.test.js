@@ -91,7 +91,7 @@ test('several expansions can be picked at once', () => {
   assert.equal(count([]), count(''))
 })
 
-test('Hide Wounds leaves out the Wound cards and nothing else', () => {
+test('Hide Wound Cards leaves out the Wound cards and nothing else', () => {
   const kept = filterCards(cards, { hideWounds: true })
   const wounds = filterCards(cards, { type: 'Wound' })
   assert.ok(wounds.length > 0)
