@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
+import Cross from '../components/Cross.jsx'
 import Select from '../components/Select.jsx'
 import { SIZE_OPTIONS, USUAL_SURVIVORS } from '../lib/party.js'
 import { boardHash, partyHash, toBoardId } from '../lib/routes.js'
@@ -45,7 +46,7 @@ function SavedBoard({ item, latest, onDelete }) {
         type="button" ref={deleteButton} className="delete-board"
         aria-label={`Delete ${item.id}`} title="Delete" onClick={() => setConfirming(true)}
       >
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" /></svg>
+        <Cross />
       </button>
     </li>
   )

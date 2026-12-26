@@ -84,4 +84,14 @@ export function removeInPlay(board, index) {
   return withLayout(board, { ...layout, inPlay: layout.inPlay.filter((_, i) => i !== index) })
 }
 
+// Repeats of a card share one tag. Returns { cardId, count, last } for each
+// different card, where `last` is the index to remove to take one away.
+export function countInPlay(inPlay) {
+  const tags = new Map()
+  inPlay.forEach((cardId, last) => {
+    tags.set(cardId, { cardId, count: (tags.get(cardId)?.count ?? 0) + 1, last })
+  })
+  return [...tags.values()]
+}
+
 export const clearLayout = (board) => withLayout(board, emptyLayout())

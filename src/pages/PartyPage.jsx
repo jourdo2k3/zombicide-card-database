@@ -1,12 +1,13 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import CardPicker from '../components/CardPicker.jsx'
 import CopyLink from '../components/CopyLink.jsx'
+import Cross from '../components/Cross.jsx'
 import DraggedCard from '../components/DraggedCard.jsx'
 import Select from '../components/Select.jsx'
 import SiteMenu from '../components/SiteMenu.jsx'
 import Slot from '../components/Slot.jsx'
 import { FULL_INVENTORIES, getGame, hasHoard, slotIcon, slotIds } from '../data/games.js'
-import { addInPlay, currentLayout, emptySlot, placeCard, removeInPlay } from '../lib/board.js'
+import { addInPlay, countInPlay, currentLayout, emptySlot, placeCard, removeInPlay } from '../lib/board.js'
 import { CARDS, findCard, GAME_NAMES } from '../lib/cardData.js'
 import { clearParty, moveInParty, setGame, setMember, SIZE_OPTIONS } from '../lib/party.js'
 import { cropAreas, fitParty, SIZES } from '../lib/partyLayout.js'
@@ -177,9 +178,15 @@ export default function PartyPage({ partyId, setup, code }) {
               <div className="party-row">{groups.map((group) => renderGroup(group, member))}</div>
               {layout.inPlay.length > 0 && (
                 <ul className="party-strip" aria-label={game.inPlay.label}>
-                  {layout.inPlay.map((cardId, i) => (
-                    <li key={`${cardId}-${i}`}><span>{findCard(cardId).name}</span></li>
-                  ))}
+                  {countInPlay(layout.inPlay).map(({ cardId, count }) => {
+                    const card = findCard(cardId)
+                    return (
+                      <li key={cardId} className="in-play-tag" data-type={card.types[0]}>
+                        <span>{card.name}</span>
+                        {count > 1 && <b>×{count}</b>}
+                      </li>
+                    )
+                  })}
                 </ul>
               )}
             </article>
@@ -288,16 +295,20 @@ export default function PartyPage({ partyId, setup, code }) {
                 >
                   + {game.inPlay.label}
                 </button>
-                {layout.inPlay.map((cardId, i) => {
+                {countInPlay(layout.inPlay).map(({ cardId, count, last }) => {
                   const card = findCard(cardId)
                   return (
-                    <button
-                      key={`${cardId}-${i}`} type="button" className="tag" title={card.text}
-                      aria-label={`Remove ${card.name} from ${name}`}
-                      onClick={() => updateMember(index, removeInPlay(board, i))}
-                    >
-                      {card.name} ×
-                    </button>
+                    <span key={cardId} className="in-play-tag in-play-edit" data-type={card.types[0]} title={card.text}>
+                      {card.name}
+                      {count > 1 && <b>×{count}</b>}
+                      <button
+                        type="button" title={count > 1 ? 'Remove one' : 'Remove'}
+                        aria-label={`Remove ${count > 1 ? 'one ' : ''}${card.name} from ${name}`}
+                        onClick={() => updateMember(index, removeInPlay(board, last))}
+                      >
+                        <Cross />
+                      </button>
+                    </span>
                   )
                 })}
               </li>

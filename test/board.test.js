@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
-  addInPlay, currentLayout, emptySlot, moveCard, newBoard, placeCard, removeInPlay, restoreBoard,
+  addInPlay, countInPlay, currentLayout, emptySlot, moveCard, newBoard, placeCard, removeInPlay, restoreBoard,
 } from '../src/lib/board.js'
 import { GAMES as LAYOUTS, hasHoard, slotIds } from '../src/data/games.js'
 import { parseHash } from '../src/lib/routes.js'
@@ -70,4 +70,17 @@ test('addresses', () => {
   assert.equal(parseHash('#/board/%').page, 'boards')
   assert.equal(parseHash('').page, 'cards')
   assert.equal(parseHash('#/?game=A').query.get('game'), 'A')
+})
+
+test('repeats in play share one tag and go away one at a time', () => {
+  let board = newBoard('A')
+  for (const id of ['light', 'dazed', 'light', 'light']) board = addInPlay(board, id)
+  const tags = () => countInPlay(currentLayout(board).inPlay)
+  assert.deepEqual(tags().map(({ cardId, count }) => [cardId, count]), [['light', 3], ['dazed', 1]])
+  for (const left of [2, 1]) {
+    board = removeInPlay(board, tags()[0].last)
+    assert.deepEqual(tags().map(({ cardId, count }) => [cardId, count]), [['light', left], ['dazed', 1]])
+  }
+  board = removeInPlay(board, tags()[0].last)
+  assert.deepEqual(tags().map(({ cardId }) => cardId), ['dazed'])
 })
