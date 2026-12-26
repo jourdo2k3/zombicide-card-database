@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { getGame, GAMES } from '../src/data/games.js'
 import { cardIdFromImagePath } from '../src/lib/cardId.js'
+import { assignImages } from '../src/lib/cardImages.js'
 import { filterCards, readCards } from '../src/lib/cards.js'
 import { parseCsv } from '../src/lib/csv.js'
 
@@ -36,6 +37,21 @@ test('image paths match cards despite small differences in the name', () => {
   assert.ok(ids.has(cardIdFromImagePath("card-images/2nd Edition/Core Box/Epic/Ma's Shotgun.png")))
   assert.ok(ids.has(cardIdFromImagePath('card-images/2nd edition/core box/epic/mas shotgun.JPG')))
   assert.equal(cardIdFromImagePath('card-images/Gunblade.png'), null)
+})
+
+test('a card without an image borrows one from an identical card', () => {
+  const id = (path) => cardIdFromImagePath(`card-images/${path}`)
+  const images = assignImages(cards, new Map([
+    [id('2nd Edition/Core Box/Advanced/Chainsaw.png'), 'core'],
+    [id('2nd Edition/PariZ/Advanced/Chainsaw.png'), 'pariz'],
+    [id('2nd Edition/Core Box/Advanced/Fire Axe.png'), 'axe'],
+  ]))
+  const imageOf = (path) => images.get(id(path))
+  assert.deepEqual(imageOf('2nd Edition/PariZ/Advanced/Chainsaw.png'), { image: 'pariz', borrowed: false })
+  assert.deepEqual(imageOf('2nd Edition/Fort Hendrix/Advanced/Chainsaw.png'), { image: 'core', borrowed: true })
+  assert.deepEqual(imageOf('2nd Edition/Core Box/Starter/Fire Axe.png'), { image: 'axe', borrowed: true })
+  assert.equal(imageOf('Undead or Alive/Gears and Guns/Classic/Chainsaw.png'), undefined)
+  assert.equal(imageOf('2nd Edition/Core Box/Epic/Gunblade.png'), undefined)
 })
 
 test('games.js and the card list use the same game names', () => {

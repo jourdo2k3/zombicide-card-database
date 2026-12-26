@@ -109,7 +109,7 @@ main h1 { font-size: 2.4rem; margin-bottom: 18px; }
 .card-text { font-size: 0.92em; line-height: 1.35; }
 .ammo { padding: 0 0.35em; border-radius: 0.25em; background: var(--tag-ink); color: var(--tag); font-weight: 600; font-size: 0.9em; }
 /* A scan with slightly different proportions is shown whole, never cropped or stretched. */
-.card-image { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 4px; }
+.card-image { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 5cqw; }
 .card-source { padding-top: 6px; font-size: 0.85em; line-height: 1.3; color: var(--muted); }
 .cover { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; border-radius: 4px; background: transparent; }
 .cover:hover { box-shadow: 0 0 0 3px var(--hazard); }
