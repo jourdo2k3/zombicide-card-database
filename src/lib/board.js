@@ -7,6 +7,7 @@ export const newBoard = (game) => ({
   survivor: '',
   game,
   controlsHidden: false,
+  hoard: false,
   // One layout per game, so switching games and back loses nothing.
   layouts: {},
 })
@@ -20,6 +21,7 @@ export function restoreBoard(saved, gameNames) {
   if (typeof saved.survivor === 'string') board.survivor = saved.survivor
   if (gameNames.includes(saved.game)) board.game = saved.game
   board.controlsHidden = saved.controlsHidden === true
+  board.hoard = saved.hoard === true
   if (isObject(saved.layouts)) {
     for (const [game, layout] of Object.entries(saved.layouts)) {
       if (!isObject(layout)) continue
