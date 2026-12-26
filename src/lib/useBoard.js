@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { restoreBoard } from './board.js'
 import { GAME_NAMES } from './cardData.js'
 
+// The site's first name. Changing this would lose everyone's saved boards.
 const PREFIX = 'survivor-kit:board:'
 
 function read(boardId) {

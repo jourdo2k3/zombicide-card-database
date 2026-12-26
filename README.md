@@ -1,6 +1,6 @@
-# zombicide-card-database
+# Zombie Card Database
 
-Survivor Kit is an unofficial Zombicide companion site with two parts:
+Zombie Card Database is an unofficial Zombicide companion site with two parts:
 
 - **Cards**: search and filter the equipment cards.
 - **Player boards**: one survivor's inventory on a see-through page, for use as an OBS browser source.
