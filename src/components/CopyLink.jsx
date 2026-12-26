@@ -1,23 +1,20 @@
 import { useState } from 'react'
-import { fullAddress } from '../lib/routes.js'
-import { encodeSetup, stampLink } from '../lib/setupLink.js'
 
 // Copies an address that carries the current setup, ready to paste into OBS.
-export default function CopyLink({ hash, state, onStamp }) {
+// prepare() returns the link and the state it was made from.
+export default function CopyLink({ state, prepare }) {
   // The state each message belongs to, so it goes away after the next change.
   const [copied, setCopied] = useState(null)
   const [manual, setManual] = useState(null)
 
   const copy = async () => {
-    const stamped = stampLink(state)
-    const link = fullAddress(`${hash}?setup=${encodeSetup(stamped)}`)
-    onStamp(stamped)
+    const prepared = prepare()
     try {
-      await navigator.clipboard.writeText(link)
-      setCopied(stamped)
+      await navigator.clipboard.writeText(prepared.link)
+      setCopied(prepared.state)
       setManual(null)
     } catch {
-      setManual({ link, state: stamped })
+      setManual(prepared)
     }
   }
 

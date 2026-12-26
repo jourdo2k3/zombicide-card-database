@@ -17,6 +17,8 @@ export function restoreParty(saved, gameNames) {
     game,
     controlsHidden,
     linkedAt,
+    // The last code loaded from the page's address; see partyCode.js.
+    code: typeof saved?.code === 'string' ? saved.code : '',
     size: isSize(saved?.size) ? saved.size : USUAL_SURVIVORS,
     members: Array.from({ length: MAX_SURVIVORS }, (_, i) => ({
       ...(members[i] ? restoreBoard(members[i], gameNames) : newBoard(game)), game,

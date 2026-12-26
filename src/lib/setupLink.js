@@ -1,38 +1,28 @@
+import { fromBase64Url, toBase64Url } from './base64url.js'
 import { currentLayout } from './board.js'
 
 // OBS cannot see what a normal browser has saved, so a link for OBS carries the
 // whole setup. Each link is stamped with the time it was copied, which lets a
 // page tell a newly copied link from one it has already loaded.
+//
+// Boards use these links. Parties have shorter ones, made in partyCode.js, but
+// party links copied before that still load here.
 
-const toBase64Url = (text) =>
-  btoa(String.fromCharCode(...new TextEncoder().encode(text)))
-    .replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')
-
-const fromBase64Url = (value) =>
-  new TextDecoder().decode(
-    Uint8Array.from(atob(value.replaceAll('-', '+').replaceAll('_', '/')), (c) => c.charCodeAt(0)),
-  )
-
-// Leaves out what the page would not show: other games and hidden Survivors.
+// Leaves out what the page would not show: other games.
 const trimBoard = ({ survivor, game, hoard, ...board }) => ({
   survivor, game, hoard, layouts: { [game]: currentLayout({ game, ...board }) },
 })
 
 export function encodeSetup(state) {
-  const trimmed = state.members
-    ? {
-        game: state.game,
-        size: state.size,
-        members: state.members.slice(0, state.size).map(trimBoard),
-      }
-    : trimBoard(state)
-  return toBase64Url(JSON.stringify({ ...trimmed, linkedAt: state.linkedAt }))
+  return toBase64Url(new TextEncoder().encode(JSON.stringify(
+    { ...trimBoard(state), linkedAt: state.linkedAt },
+  )))
 }
 
 // Returns null for a missing or damaged setup.
 export function decodeSetup(value) {
   try {
-    return value ? JSON.parse(fromBase64Url(value)) : null
+    return value ? JSON.parse(new TextDecoder().decode(fromBase64Url(value))) : null
   } catch {
     return null
   }

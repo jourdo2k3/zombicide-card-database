@@ -9,7 +9,8 @@ import {
   addInPlay, clearLayout, currentLayout, emptySlot, moveCard, placeCard, removeInPlay,
 } from '../lib/board.js'
 import { CARDS, findCard, GAME_NAMES } from '../lib/cardData.js'
-import { boardHash } from '../lib/routes.js'
+import { boardHash, fullAddress } from '../lib/routes.js'
+import { encodeSetup, stampLink } from '../lib/setupLink.js'
 import { useBoard } from '../lib/useBoard.js'
 import { useCardDrag } from '../lib/useCardDrag.js'
 
@@ -172,7 +173,14 @@ export default function BoardPage({ boardId, setup }) {
           >
             {confirmingClear ? 'Remove every card?' : 'Clear board'}
           </button>
-          <CopyLink hash={boardHash(boardId)} state={board} onStamp={change} />
+          <CopyLink
+            state={board}
+            prepare={() => {
+              const stamped = stampLink(board)
+              change(stamped)
+              return { link: fullAddress(`${boardHash(boardId)}?setup=${encodeSetup(stamped)}`), state: stamped }
+            }}
+          />
           <button
             type="button" className="button" title="Click the board to bring them back"
             onClick={() => setHidden(true)}

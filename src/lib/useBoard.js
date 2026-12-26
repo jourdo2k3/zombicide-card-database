@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { restoreBoard } from './board.js'
-import { GAME_NAMES } from './cardData.js'
+import { GAME_NAMES, PARTY_CODE_DATA } from './cardData.js'
 import { restoreParty } from './party.js'
+import { applyCode } from './partyCode.js'
 import { applySetup } from './setupLink.js'
 
 // The site's first name. Changing this would lose everyone's saved boards.
@@ -28,13 +29,16 @@ function write(key, state) {
   }
 }
 
-function useSaved(key, restore, setup) {
-  const [state, setState] = useState(() => applySetup(read(key, restore), setup, restore))
+function useSaved(key, restore, load) {
+  const [state, setState] = useState(() => load(read(key, restore)))
   const [saveFailed, setSaveFailed] = useState(false)
 
   // Saves a setup that came from a link, so later changes build on it.
   useEffect(() => {
-    if (state.linkedAt > read(key, restore).linkedAt) setSaveFailed(!write(key, state))
+    const saved = read(key, restore)
+    if (state.linkedAt > saved.linkedAt || state.code !== saved.code) {
+      setSaveFailed(!write(key, state))
+    }
   }, [key, restore, state])
 
   // Keeps two tabs of the same browser on the same board in step.
@@ -58,12 +62,17 @@ function useSaved(key, restore, setup) {
 }
 
 export function useBoard(boardId, setup) {
-  const [board, change, saveFailed] = useSaved(PREFIX + boardId, toBoard, setup)
+  const [board, change, saveFailed] = useSaved(
+    PREFIX + boardId, toBoard, (saved) => applySetup(saved, setup, toBoard),
+  )
   return { board, change, saveFailed }
 }
 
-export function useParty(partyId, setup) {
-  const [party, change, saveFailed] = useSaved(PARTY_PREFIX + partyId, toParty, setup)
+export function useParty(partyId, setup, code) {
+  const [party, change, saveFailed] = useSaved(
+    PARTY_PREFIX + partyId, toParty,
+    (saved) => applyCode(applySetup(saved, setup, toParty), code, PARTY_CODE_DATA),
+  )
   return { party, change, saveFailed }
 }
 

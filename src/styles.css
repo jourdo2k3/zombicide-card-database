@@ -211,6 +211,7 @@ main h1 { font-size: 2.4rem; margin-bottom: 18px; }
   background: var(--raised); border: 1px solid var(--line); border-radius: 4px;
 }
 .party-crop { padding: 4px 12px 10px; color: var(--muted); font-size: 0.9rem; }
+.party-crop.warning { color: var(--hazard); }
 .party .slot[data-selected='true'] .cover { box-shadow: 0 0 0 3px var(--hazard); }
 .party-grid { display: grid; gap: var(--memberGap); font-size: calc(var(--card) * 0.1); }
 /* The name's column is there even without a name, so the cards stay where they are. */

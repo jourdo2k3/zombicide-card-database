@@ -9,7 +9,8 @@ import { addInPlay, currentLayout, emptySlot, placeCard, removeInPlay } from '..
 import { CARDS, findCard, GAME_NAMES } from '../lib/cardData.js'
 import { clearParty, MAX_SURVIVORS, moveInParty, setGame, setMember } from '../lib/party.js'
 import { fitParty, SIZES } from '../lib/partyLayout.js'
-import { partyHash } from '../lib/routes.js'
+import { encodeParty, MAX_CHAT_LINK } from '../lib/partyCode.js'
+import { fullAddress, partyHash } from '../lib/routes.js'
 import { useParty } from '../lib/useBoard.js'
 import { useCardDrag } from '../lib/useCardDrag.js'
 
@@ -43,8 +44,8 @@ function useSize() {
   return [ref, size]
 }
 
-export default function PartyPage({ partyId, setup }) {
-  const { party, change, saveFailed } = useParty(partyId, setup)
+export default function PartyPage({ partyId, setup, code }) {
+  const { party, change, saveFailed } = useParty(partyId, setup, code)
   const [page, pageSize] = useSize()
   // The card being moved, as { member, slotId }.
   const [selected, setSelected] = useState(null)
@@ -75,6 +76,10 @@ export default function PartyPage({ partyId, setup }) {
     inventories: FULL_INVENTORIES,
   })
   const belowBoards = Math.floor(pageSize.height - fit.height - 2 * EDGE)
+
+  // Every copy is a new link, so OBS always loads it.
+  const makeLink = () => fullAddress(`${partyHash(partyId)}?code=${encodeParty(party, getGame)}`)
+  const tooLongForChat = editing && makeLink().length > MAX_CHAT_LINK
 
   const updateMember = (index, board) => change(setMember(party, index, board))
   const isSelected = (member, slotId) => selected?.member === member && selected.slotId === slotId
@@ -209,7 +214,7 @@ export default function PartyPage({ partyId, setup }) {
             >
               {confirmingClear ? "Remove everyone's cards?" : 'Clear all cards'}
             </button>
-            <CopyLink hash={partyHash(partyId)} state={party} onStamp={change} />
+            <CopyLink state={party} prepare={() => ({ link: makeLink(), state: party })} />
             <button
               type="button" className="button" title="Click the page to bring them back"
               onClick={() => setHidden(true)}
@@ -291,6 +296,12 @@ export default function PartyPage({ partyId, setup }) {
             To keep everything below the boards off your stream, crop {belowBoards} pixels off the
             bottom of an OBS source that is {pageSize.width} × {pageSize.height}.
           </p>
+          {tooLongForChat && (
+            <p className="party-crop warning" role="status">
+              The OBS link is too long to paste in Twitch chat. Shorter names make it shorter. It
+              still works if you paste it into OBS yourself.
+            </p>
+          )}
           {saveFailed && (
             <p className="warning" role="alert">
               This browser is blocking storage, so the party will be lost on refresh.
