@@ -3,7 +3,7 @@ import CardPicker from '../components/CardPicker.jsx'
 import CopyLink from '../components/CopyLink.jsx'
 import Select from '../components/Select.jsx'
 import Slot from '../components/Slot.jsx'
-import { getGame, hasHoard, slotIds } from '../data/games.js'
+import { FULL_INVENTORIES, getGame, groupRows, hasHoard, slotIds } from '../data/games.js'
 import { addInPlay, currentLayout, emptySlot, placeCard, removeInPlay } from '../lib/board.js'
 import { CARDS, findCard, GAME_NAMES } from '../lib/cardData.js'
 import { clearParty, MAX_SURVIVORS, moveInParty, setGame, setMember } from '../lib/party.js'
@@ -18,13 +18,9 @@ const SIZE_VARIABLES = Object.fromEntries(
 
 function useSize() {
   const ref = useRef(null)
-  const [size, setSize] = useState({ width: 0, height: 0, pageHeight: 0 })
+  const [size, setSize] = useState({ width: 0, height: 0 })
   useLayoutEffect(() => {
-    const measure = () => setSize({
-      width: ref.current.clientWidth,
-      height: ref.current.clientHeight,
-      pageHeight: window.innerHeight,
-    })
+    const measure = () => setSize({ width: ref.current.clientWidth, height: ref.current.clientHeight })
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(ref.current)
@@ -58,14 +54,7 @@ export default function PartyPage({ partyId, setup }) {
     }
   })
 
-  // Backpack starts the second row when a Survivor's cards are stacked.
-  const breakAt = game.groups.findIndex((group) => group.id !== game.groups[0].id)
-  const fit = fitParty({
-    ...stageSize,
-    members: members.map(({ groups }) => groups.map((group) => group.ids.length)),
-    breakAt,
-    hasStrip: members.some(({ layout }) => layout.inPlay.length > 0),
-  })
+  const fit = fitParty({ ...stageSize, count: party.size, inventories: FULL_INVENTORIES })
 
   const updateMember = (index, board) => change(setMember(party, index, board))
   const isSelected = (member, slotId) => selected?.member === member && selected.slotId === slotId
@@ -124,50 +113,7 @@ export default function PartyPage({ partyId, setup }) {
       className="party" data-editing={editing}
       onClick={editing ? undefined : () => setHidden(false)}
     >
-      {editing ? (
-        <div className="controls">
-          <Select
-            label="Survivors" value={String(party.size)} options={SIZE_OPTIONS}
-            onChange={(size) => {
-              setSelected(null)
-              change({ ...party, size: Number(size) })
-            }}
-          />
-          <Select
-            label="Game" value={party.game} options={GAME_NAMES}
-            onChange={(name) => {
-              setSelected(null)
-              change(setGame(party, name))
-            }}
-          />
-          <button
-            type="button" className="button button-quiet"
-            onBlur={() => setConfirmingClear(false)}
-            onClick={() => {
-              if (confirmingClear) change(clearParty(party))
-              setSelected(null)
-              setConfirmingClear(!confirmingClear)
-            }}
-          >
-            {confirmingClear ? "Remove everyone's cards?" : 'Clear all cards'}
-          </button>
-          <CopyLink hash={partyHash(partyId)} state={party} onStamp={change} />
-          <button
-            type="button" className="button" title="Click the page to bring them back"
-            onClick={() => setHidden(true)}
-          >
-            Hide controls
-          </button>
-          {selected && (
-            <p className="hint" role="status">Click any slot to move the card there, even another Survivor's.</p>
-          )}
-          {saveFailed && (
-            <p className="warning" role="alert">
-              This browser is blocking storage, so the party will be lost on refresh.
-            </p>
-          )}
-        </div>
-      ) : (
+      {!editing && (
         <button type="button" className="show-controls" onClick={() => setHidden(false)}>
           Show controls
         </button>
@@ -179,12 +125,13 @@ export default function PartyPage({ partyId, setup }) {
           style={{
             ...SIZE_VARIABLES,
             '--card': `${fit.cardWidth}px`,
-            gridTemplateColumns: `repeat(${fit.columns}, max-content)`,
+            gridTemplateColumns: `repeat(${fit.columns}, ${fit.memberWidth}px)`,
+            gridAutoRows: `${fit.memberHeight}px`,
           }}
         >
           {members.map((member) => {
             const { board, groups, index, layout, name } = member
-            const rows = fit.stacked ? [groups.slice(0, breakAt), groups.slice(breakAt)] : [groups]
+            const rows = fit.stacked ? groupRows(groups) : [groups]
             return (
               <article key={index} className="party-member" aria-label={name}>
                 <div className="party-name">
@@ -242,6 +189,50 @@ export default function PartyPage({ partyId, setup }) {
             )
           })}
         </div>
+      </div>
+
+      {/* Hidden controls keep their space, so the cards stay where they are. */}
+      <div className="controls">
+        <Select
+          label="Survivors" value={String(party.size)} options={SIZE_OPTIONS}
+          onChange={(size) => {
+            setSelected(null)
+            change({ ...party, size: Number(size) })
+          }}
+        />
+        <Select
+          label="Game" value={party.game} options={GAME_NAMES}
+          onChange={(name) => {
+            setSelected(null)
+            change(setGame(party, name))
+          }}
+        />
+        <button
+          type="button" className="button button-quiet"
+          onBlur={() => setConfirmingClear(false)}
+          onClick={() => {
+            if (confirmingClear) change(clearParty(party))
+            setSelected(null)
+            setConfirmingClear(!confirmingClear)
+          }}
+        >
+          {confirmingClear ? "Remove everyone's cards?" : 'Clear all cards'}
+        </button>
+        <CopyLink hash={partyHash(partyId)} state={party} onStamp={change} />
+        <button
+          type="button" className="button" title="Click the page to bring them back"
+          onClick={() => setHidden(true)}
+        >
+          Hide controls
+        </button>
+        <p className="hint" data-shown={selected !== null}>
+          Click any slot to move the card there, even another Survivor's.
+        </p>
+        {saveFailed && (
+          <p className="warning" role="alert">
+            This browser is blocking storage, so the party will be lost on refresh.
+          </p>
+        )}
       </div>
 
       {picking && (
