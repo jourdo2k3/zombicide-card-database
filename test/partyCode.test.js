@@ -16,7 +16,7 @@ const data = { getGame, gameNames, cardIds: CARDS.map((card) => card.id) }
 const restore = (saved) => restoreParty(saved, gameNames)
 const codeOf = (party) => encodeParty(party, getGame)
 const linkOf = (party) =>
-  `https://jourdo2k3.github.io/zombicide-card-database/#/party/stream?code=${codeOf(party)}`
+  `https://jourdo2k3.github.io/zombie-card-database/#/party/stream?code=${codeOf(party)}`
 const slots = (party, index) => currentLayout(party.members[index]).slots
 
 // Every slot full, with a name and some wounds or inventions for everyone.
