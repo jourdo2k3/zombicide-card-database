@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { restoreBoard } from './board.js'
 import { GAME_NAMES, PARTY_CODE_DATA } from './cardData.js'
+import { sortByLastOpened } from './lastOpened.js'
 import { restoreParty } from './party.js'
 import { applyCode } from './partyCode.js'
 import { applySetup } from './setupLink.js'
@@ -8,6 +9,7 @@ import { applySetup } from './setupLink.js'
 // The site's first name. Changing this would lose everyone's saved boards.
 const PREFIX = 'survivor-kit:board:'
 const PARTY_PREFIX = 'survivor-kit:party:'
+const OPENED_KEY = 'survivor-kit:opened'
 
 const toBoard = (saved) => restoreBoard(saved, GAME_NAMES)
 const toParty = (saved) => restoreParty(saved, GAME_NAMES)
@@ -40,6 +42,11 @@ function useSaved(key, restore, load) {
       setSaveFailed(!write(key, state))
     }
   }, [key, restore, state])
+
+  // Lets the list of saved boards start with the one used last.
+  useEffect(() => {
+    write(OPENED_KEY, { ...read(OPENED_KEY, (saved) => saved), [key]: Date.now() })
+  }, [key])
 
   // Keeps two tabs of the same browser on the same board in step.
   useEffect(() => {
@@ -81,18 +88,21 @@ function savedIds(prefix) {
     return Object.keys(localStorage)
       .filter((key) => key.startsWith(prefix))
       .map((key) => key.slice(prefix.length))
-      .sort()
   } catch {
     return []
   }
 }
 
-export const savedBoards = () =>
-  savedIds(PREFIX).map((id) => ({ id, names: read(PREFIX + id, toBoard).survivor }))
-
-export const savedParties = () =>
-  savedIds(PARTY_PREFIX).map((id) => {
+// Every party and board saved in this browser, the last one opened first.
+export function savedList() {
+  const parties = savedIds(PARTY_PREFIX).map((id) => {
     const { members, size } = read(PARTY_PREFIX + id, toParty)
     const names = members.slice(0, size).map((member) => member.survivor).filter(Boolean)
-    return { id, names: names.join(', ') }
+    return { kind: 'party', id, key: PARTY_PREFIX + id, size, names }
   })
+  const boards = savedIds(PREFIX).map((id) => {
+    const { survivor } = read(PREFIX + id, toBoard)
+    return { kind: 'board', id, key: PREFIX + id, size: 1, names: survivor ? [survivor] : [] }
+  })
+  return sortByLastOpened([...parties, ...boards], read(OPENED_KEY, (saved) => saved))
+}
