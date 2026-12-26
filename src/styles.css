@@ -40,7 +40,7 @@ a { color: var(--hazard); }
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px;
   padding: 16px 0; border-bottom: 1px solid var(--line);
 }
-.site-name { font: 700 1.6rem/1 var(--condensed); color: var(--hazard); text-decoration: none; }
+.site-logo img { display: block; width: auto; height: 104px; }
 nav { display: flex; gap: 20px; }
 nav a { color: var(--text); text-decoration: none; padding: 6px 0; border-bottom: 3px solid transparent; }
 nav a:hover, nav a[aria-current] { border-color: var(--hazard); }
