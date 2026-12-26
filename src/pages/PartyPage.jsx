@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import CardPicker from '../components/CardPicker.jsx'
 import CopyLink from '../components/CopyLink.jsx'
+import DraggedCard from '../components/DraggedCard.jsx'
 import Select from '../components/Select.jsx'
 import Slot from '../components/Slot.jsx'
 import { FULL_INVENTORIES, getGame, groupRows, hasHoard, slotIds } from '../data/games.js'
@@ -10,6 +11,7 @@ import { clearParty, MAX_SURVIVORS, moveInParty, setGame, setMember } from '../l
 import { fitParty, SIZES } from '../lib/partyLayout.js'
 import { partyHash } from '../lib/routes.js'
 import { useParty } from '../lib/useBoard.js'
+import { useCardDrag } from '../lib/useCardDrag.js'
 
 const SIZE_OPTIONS = Array.from({ length: MAX_SURVIVORS }, (_, i) => String(i + 1))
 const SIZE_VARIABLES = Object.fromEntries(
@@ -20,6 +22,13 @@ const SIZE_VARIABLES = Object.fromEntries(
 // is always kept free for them, so opening the list never moves the boards.
 const EDGE = 8
 const panelHeight = (pageHeight) => Math.min(360, pageHeight * 0.4)
+
+// Slots are named "0 hand-1" on the page: the Survivor, then the slot.
+const toSlotName = (member, slotId) => `${member} ${slotId}`
+const fromSlotName = (name) => {
+  const [member, slotId] = name.split(' ')
+  return { member: Number(member), slotId }
+}
 
 function useSize() {
   const ref = useRef(null)
@@ -70,6 +79,17 @@ export default function PartyPage({ partyId, setup }) {
   const updateMember = (index, board) => change(setMember(party, index, board))
   const isSelected = (member, slotId) => selected?.member === member && selected.slotId === slotId
 
+  const cardAt = ({ member, slotId }) =>
+    findCard(currentLayout(party.members[member]).slots[slotId])
+
+  const dragging = useCardDrag({
+    onStart: () => {
+      setSelected(null)
+      setPicking(null)
+    },
+    onDrop: (from, to) => change(moveInParty(party, fromSlotName(from), fromSlotName(to))),
+  })
+
   const setHidden = (controlsHidden) => {
     setSelected(null)
     setConfirmingClear(false)
@@ -103,6 +123,8 @@ export default function PartyPage({ partyId, setup }) {
         {group.ids.map((slotId, i) => (
           <Slot
             key={slotId}
+            id={toSlotName(index, slotId)}
+            dragging={dragging}
             label={`${name}'s ${group.label.toLowerCase()} slot${group.ids.length > 1 ? ` ${i + 1}` : ''}`}
             cardId={layout.slots[slotId]}
             editing={editing}
@@ -116,9 +138,6 @@ export default function PartyPage({ partyId, setup }) {
       </div>
     </section>
   )
-
-  const selectedCard = selected
-    && findCard(currentLayout(party.members[selected.member]).slots[selected.slotId])
 
   return (
     <div
@@ -201,8 +220,8 @@ export default function PartyPage({ partyId, setup }) {
           <div className="party-status">
             <p role="status">
               {selected
-                ? `${selectedCard.name}: click any slot to move it there, even another Survivor's.`
-                : 'Click a slot on the boards to add, move or remove a card.'}
+                ? `${cardAt(selected).name}: click any slot to move it there, even another Survivor's.`
+                : 'Click an empty slot to add a card. Drag a card to move or swap it, even between Survivors, or click it to replace or remove it.'}
             </p>
             {selected && (
               <>
@@ -277,6 +296,10 @@ export default function PartyPage({ partyId, setup }) {
             </p>
           )}
         </div>
+      )}
+
+      {dragging.drag && (
+        <DraggedCard {...dragging} card={cardAt(fromSlotName(dragging.drag.from))} />
       )}
 
       {picking && (

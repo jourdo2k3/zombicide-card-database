@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import CardPicker from '../components/CardPicker.jsx'
 import CopyLink from '../components/CopyLink.jsx'
+import DraggedCard from '../components/DraggedCard.jsx'
 import Select from '../components/Select.jsx'
 import Slot from '../components/Slot.jsx'
 import { FULL_INVENTORIES, getGame, hasHoard, slotIds } from '../data/games.js'
@@ -10,6 +11,7 @@ import {
 import { CARDS, findCard, GAME_NAMES } from '../lib/cardData.js'
 import { boardHash } from '../lib/routes.js'
 import { useBoard } from '../lib/useBoard.js'
+import { useCardDrag } from '../lib/useCardDrag.js'
 
 // The card width that fits the fullest inventory of every game in one row, so
 // switching Hoard or the game never resizes the cards.
@@ -36,6 +38,14 @@ export default function BoardPage({ boardId, setup }) {
     && groups.some((group) => group.ids.length > group.slots)
   const goesInPlay = (card) => card.types.some((type) => game.inPlay.types.includes(type))
   const gameCards = CARDS.filter((card) => card.game === board.game)
+
+  const dragging = useCardDrag({
+    onStart: () => {
+      setSelected(null)
+      setPicking(null)
+    },
+    onDrop: (from, to) => change(moveCard(board, from, to)),
+  })
 
   const setHidden = (controlsHidden) => {
     setSelected(null)
@@ -79,6 +89,8 @@ export default function BoardPage({ boardId, setup }) {
                 {group.ids.map((slotId, i) => (
                   <Slot
                     key={slotId}
+                    id={slotId}
+                    dragging={dragging}
                     label={`${group.label.toLowerCase()} slot${group.ids.length > 1 ? ` ${i + 1}` : ''}`}
                     cardId={layout.slots[slotId]}
                     editing={editing}
@@ -168,6 +180,10 @@ export default function BoardPage({ boardId, setup }) {
           >
             Hide controls
           </button>
+          <p className="hint">
+            Click an empty slot to add a card. Drag a card to move or swap it, or click it to
+            replace or remove it.
+          </p>
           {hoardCardsLeft && (
             <p className="warning" role="status">
               Hoard is off. Its extra slots go away once you move or remove their cards.
@@ -179,6 +195,10 @@ export default function BoardPage({ boardId, setup }) {
             </p>
           )}
         </div>
+      )}
+
+      {dragging.drag && (
+        <DraggedCard {...dragging} card={findCard(layout.slots[dragging.drag.from])} />
       )}
 
       {picking && (
