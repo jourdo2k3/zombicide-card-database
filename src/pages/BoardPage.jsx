@@ -145,13 +145,14 @@ export default function BoardPage({ boardId }) {
         {board.survivor && <h1 className="nameplate">{board.survivor}</h1>}
         <div className="groups">
           {groups.map((group) => (
-            <section key={group.id} className="group" style={{ '--slots': group.ids.length }}>
+            <section key={group.label} className="group"
+              style={{ '--slots': group.ids.length, '--columns': Math.min(group.ids.length, 3) }}>
               <h2>{group.label}</h2>
               <div className="slots">
                 {group.ids.map((slotId, i) => (
                   <Slot
                     key={slotId}
-                    label={`${group.label.toLowerCase()} slot ${i + 1}`}
+                    label={`${group.label.toLowerCase()} slot${group.ids.length > 1 ? ` ${i + 1}` : ''}`}
                     cardId={layout.slots[slotId]}
                     editing={editing}
                     selected={selected === slotId}
