@@ -1,14 +1,18 @@
 // Drawn for this site. Dark lines are cut into the shapes with the badge's color.
+// The back of a right hand, with the thumb on the left.
+const hand = (
+  <>
+    <path d="M6 11h12v5a6 6 0 0 1-12 0z" fill="currentColor" />
+    <path
+      d="M7.4 12V6.4M10.5 12V3.8M13.6 12V3.8M16.7 12V6.4M7.6 17.4 3.6 13"
+      fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"
+    />
+  </>
+)
+
 const ICONS = {
-  hand: (
-    <>
-      <path d="M6 11h12v5a6 6 0 0 1-12 0z" fill="currentColor" />
-      <path
-        d="M7.4 12V6.4M10.5 12V3.8M13.6 12V3.8M16.7 12V6.4M7.6 17.4 3.6 13"
-        fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"
-      />
-    </>
-  ),
+  'left-hand': <g transform="matrix(-1 0 0 1 24 0)">{hand}</g>,
+  'right-hand': hand,
   backpack: (
     <>
       <path d="M9 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" strokeWidth="1.8" />

@@ -4,7 +4,7 @@ import CopyLink from '../components/CopyLink.jsx'
 import DraggedCard from '../components/DraggedCard.jsx'
 import Select from '../components/Select.jsx'
 import Slot from '../components/Slot.jsx'
-import { FULL_INVENTORIES, getGame, hasHoard, slotIds } from '../data/games.js'
+import { FULL_INVENTORIES, getGame, hasHoard, slotIcon, slotIds } from '../data/games.js'
 import {
   addInPlay, clearLayout, currentLayout, emptySlot, moveCard, placeCard, removeInPlay,
 } from '../lib/board.js'
@@ -91,7 +91,7 @@ export default function BoardPage({ boardId, setup }) {
                     id={slotId}
                     dragging={dragging}
                     label={`${group.label.toLowerCase()} slot${group.ids.length > 1 ? ` ${i + 1}` : ''}`}
-                    icon={group.icon}
+                    icon={slotIcon(group, i)}
                     cardId={layout.slots[slotId]}
                     editing={editing}
                     selected={selected === slotId}

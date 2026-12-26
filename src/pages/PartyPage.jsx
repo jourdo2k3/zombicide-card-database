@@ -4,7 +4,7 @@ import CopyLink from '../components/CopyLink.jsx'
 import DraggedCard from '../components/DraggedCard.jsx'
 import Select from '../components/Select.jsx'
 import Slot from '../components/Slot.jsx'
-import { FULL_INVENTORIES, getGame, groupRows, hasHoard, slotIds } from '../data/games.js'
+import { FULL_INVENTORIES, getGame, groupRows, hasHoard, slotIcon, slotIds } from '../data/games.js'
 import { addInPlay, currentLayout, emptySlot, placeCard, removeInPlay } from '../lib/board.js'
 import { CARDS, findCard, GAME_NAMES } from '../lib/cardData.js'
 import { clearParty, MAX_SURVIVORS, moveInParty, setGame, setMember } from '../lib/party.js'
@@ -125,7 +125,7 @@ export default function PartyPage({ partyId, setup }) {
             id={toSlotName(index, slotId)}
             dragging={dragging}
             label={`${name}'s ${group.label.toLowerCase()} slot${group.ids.length > 1 ? ` ${i + 1}` : ''}`}
-            icon={group.icon}
+            icon={slotIcon(group, i)}
             cardId={layout.slots[slotId]}
             editing={editing}
             clean
