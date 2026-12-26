@@ -7,7 +7,8 @@
 
 const CARD_HEIGHT = 63 / 41
 export const SIZES = {
-  gap: 0.07, // between cards
+  gap: 0.1, // between cards
+  badge: 0.18, // the slot icon, half of it past the card's right edge
   groupGap: 0.2, // between Hands and Backpack
   memberGap: 0.3, // between Survivors
   name: 0.24, // the upright name bar's width
@@ -31,7 +32,7 @@ export function fitParty({ width, height, count, inventories }) {
   for (const stacked of [false, true]) {
     const rows = inventories.flatMap((inventory) => (stacked ? inventory : [inventory.flat()]))
     const cardRows = stacked ? 2 : 1
-    const memberWidth = SIZES.name + SIZES.gap + Math.max(...rows.map(rowWidth))
+    const memberWidth = SIZES.name + SIZES.gap + Math.max(...rows.map(rowWidth)) + SIZES.badge / 2
     const memberHeight = cardRows * CARD_HEIGHT
       + (cardRows - 1) * SIZES.gap + SIZES.gap + SIZES.strip
     for (let columns = 1; columns <= count; columns += 1) {

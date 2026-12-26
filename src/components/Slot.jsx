@@ -19,7 +19,7 @@ export default function Slot({
       {card ? <CardFace card={card} /> : (
         <span className="slot-empty">{editing && !clean ? (moving ? 'Move here' : 'Add card') : ''}</span>
       )}
-      <span className="slot-badge" data-on-text={Boolean(card) && !card.image}><SlotIcon name={icon} /></span>
+      <span className="slot-badge"><SlotIcon name={icon} /></span>
       {editing && (clean || !selected) && (
         <button
           type="button" className="cover" aria-label={action}

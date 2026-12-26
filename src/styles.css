@@ -141,13 +141,13 @@ main h1 { font-size: 2.4rem; margin-bottom: 18px; }
 .warning { flex-basis: 100%; color: var(--hazard); }
 
 /* The strip fills the width of the source, so text grows with it. */
-.strip { --gap: 0.8em; --group-gap: 1.6em; font-size: clamp(9px, 1.22vw, 40px); padding: 0.8em; }
+.strip { --gap: 1.2em; --group-gap: 1.6em; font-size: clamp(9px, 1.22vw, 40px); padding: 0.8em; }
 .nameplate, .in-play h2 {
   width: fit-content; padding: 0.15em 0.6em; border-radius: 0.2em; background: var(--ground);
 }
 .nameplate { font-size: 2em; color: var(--hazard); margin-bottom: 0.3em; overflow-wrap: anywhere; }
 .in-play h2 { font-size: 1.2em; font-weight: 600; margin-bottom: 0.35em; }
-.groups { display: flex; gap: var(--group-gap); }
+.groups { display: flex; gap: var(--group-gap); padding-right: 0.8em; }
 .group { flex: none; width: calc(var(--card) * var(--slots) + (var(--slots) - 1) * var(--gap)); min-width: 0; display: flex; flex-direction: column; }
 .slots { display: grid; grid-template-columns: repeat(var(--slots), minmax(0, 1fr)); gap: var(--gap); }
 .slot { position: relative; min-width: 0; }
@@ -155,16 +155,16 @@ main h1 { font-size: 2.4rem; margin-bottom: 18px; }
   width: 100%; aspect-ratio: var(--card-ratio); display: grid; place-items: center; border: 0.15em dashed rgb(233 238 240 / 0.6); border-radius: 0.4em;
   background: rgb(29 34 36 / 0.55); font-weight: 600;
 }
-/* Sits between a two-line name and the ammo symbol on the printed cards, so it
-   covers only the art. */
+/* Halfway down the card and half past its right edge. Any further in, it would
+   cover the ammo symbol, which is at this height on many printed cards. */
 .slot-badge {
-  position: absolute; top: 20.5%; right: 4%; width: 20%; aspect-ratio: 1; padding: 2.5%;
-  border-radius: 0.3em; background: rgb(29 34 36 / 0.88); color: var(--text); pointer-events: none;
+  position: absolute; top: 50%; right: 0; width: 18%; aspect-ratio: 1; padding: 2.2%;
+  z-index: 1; translate: 50% -50%; border-radius: 0.3em; background: var(--ground); color: var(--text);
+  box-shadow: 0 0 0 1px rgb(233 238 240 / 0.45); pointer-events: none;
 }
 .slot-badge svg { display: block; width: 100%; height: 100%; }
-/* A text card has its numbers there, so the badge goes in a gap left in its heading. */
-.slot-badge[data-on-text='true'] { top: 2.5%; }
-.slot .card-head::before { content: ''; float: right; width: 18cqw; height: 18cqw; }
+/* Keeps a text card's words clear of the icon. */
+.slot .card-body { padding-right: 10cqw; }
 .slot[data-target='true'] .cover { box-shadow: 0 0 0 3px var(--hazard); }
 /* Lets a finger drag a card instead of scrolling. */
 .slot[data-filled='true'] .cover { cursor: grab; touch-action: none; }
@@ -190,10 +190,10 @@ main h1 { font-size: 2.4rem; margin-bottom: 18px; }
 
 /* Tall, narrow sources: cards sit three across, and small groups share a row. */
 @media (max-aspect-ratio: 1/1) {
-  .strip { --gap: 0.8em; --group-gap: 1.6em; font-size: clamp(11px, 2.7vw, 40px); }
-  .groups { flex-wrap: wrap; gap: 1em 0.8em; }
+  .strip { --gap: 1.2em; --group-gap: 1.6em; font-size: clamp(11px, 2.7vw, 40px); }
+  .groups { flex-wrap: wrap; gap: 1em var(--gap); }
   /* Rounded down a touch so three columns never spill onto a second row. */
-  .group { width: calc((100% - 1.6em - 1px) / 3 * var(--columns) + (var(--columns) - 1) * 0.8em); }
+  .group { width: calc((100% - 2 * var(--gap) - 1px) / 3 * var(--columns) + (var(--columns) - 1) * var(--gap)); }
   .slots { grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); }
 }
 

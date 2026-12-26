@@ -70,7 +70,7 @@ const fit = (count, page = {}) =>
 test('four Survivors sit two by two on a stream-sized page', () => {
   const four = fit(4)
   assert.deepEqual([four.columns, four.stacked], [2, false])
-  assert.ok(four.cardWidth > 115)
+  assert.ok(four.cardWidth > 110)
 })
 
 test('every party size has room for the fullest inventory in any game', () => {
