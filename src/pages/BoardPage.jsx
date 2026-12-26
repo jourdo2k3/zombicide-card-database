@@ -7,7 +7,7 @@ import SiteMenu from '../components/SiteMenu.jsx'
 import Slot from '../components/Slot.jsx'
 import { FULL_INVENTORIES, getGame, hasHoard, slotIcon, slotIds } from '../data/games.js'
 import {
-  addInPlay, clearLayout, currentLayout, emptySlot, moveCard, placeCard, removeInPlay,
+  addInPlay, clearLayout, countInPlay, currentLayout, emptySlot, moveCard, placeCard, removeInPlay,
 } from '../lib/board.js'
 import { CARDS, findCard, GAME_NAMES } from '../lib/cardData.js'
 import { boardHash, fullAddress } from '../lib/routes.js'
@@ -113,18 +113,18 @@ export default function BoardPage({ boardId, setup }) {
           <section className="in-play">
             <h2>{game.inPlay.label}</h2>
             <ul>
-              {layout.inPlay.map((cardId, i) => {
+              {countInPlay(layout.inPlay).map(({ cardId, count, last }) => {
                 const card = findCard(cardId)
                 return (
-                  <li key={`${cardId}-${i}`}>
-                    <strong>{card.name}</strong>
+                  <li key={cardId} className="in-play-tag" data-type={card.types[0]}>
+                    <strong>{card.name}{count > 1 && ` ×${count}`}</strong>
                     {card.text && <span>{card.text}</span>}
                     {editing && (
                       <button
-                        type="button" className="button" aria-label={`Remove ${card.name}`}
-                        onClick={() => change(removeInPlay(board, i))}
+                        type="button" className="button" aria-label={`Remove ${count > 1 ? 'one ' : ''}${card.name}`}
+                        onClick={() => change(removeInPlay(board, last))}
                       >
-                        Remove
+                        {count > 1 ? 'Remove one' : 'Remove'}
                       </button>
                     )}
                   </li>
