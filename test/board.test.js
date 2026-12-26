@@ -62,8 +62,10 @@ test('a board saved before Hoard existed keeps its cards, with Hoard off', () =>
 })
 
 test('addresses', () => {
-  assert.deepEqual(parseHash('#/board/matt'), { page: 'board', boardId: 'matt' })
-  assert.deepEqual(parseHash('#/board/Big%20Ned/'), { page: 'board', boardId: 'big-ned' })
+  assert.deepEqual(parseHash('#/board/matt'), { page: 'board', boardId: 'matt', setup: null })
+  assert.deepEqual(parseHash('#/board/Big%20Ned/'), { page: 'board', boardId: 'big-ned', setup: null })
+  assert.deepEqual(parseHash('#/party/us?setup=abc'), { page: 'party', partyId: 'us', setup: 'abc' })
+  assert.equal(parseHash('#/party/').page, 'boards')
   assert.equal(parseHash('#/board/').page, 'boards')
   assert.equal(parseHash('#/board/%').page, 'boards')
   assert.equal(parseHash('').page, 'cards')

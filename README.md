@@ -3,7 +3,7 @@
 Survivor Kit is an unofficial Zombicide companion site with two parts:
 
 - **Cards**: search and filter the equipment cards.
-- **Player boards**: one survivor's inventory on a see-through page, for use as an OBS browser source.
+- **Player boards**: the whole party's inventories, or one survivor's, on a see-through page for use as an OBS browser source.
 
 Not affiliated with the publishers of Zombicide.
 
@@ -60,14 +60,23 @@ The **Hoard** switch in the board's controls adds the 2 extra backpack slots. If
 
 ## Use a board in OBS
 
-1. On the Player boards page, name a board and copy its address, which ends in `#/board/your-name`.
-2. In OBS, add a Browser source with that address, 1280 wide and 680 high. A tall, narrow source also works.
-3. Right-click the source, choose **Interact**, and fill the board.
-4. Choose **Hide controls**. Click anywhere on the board in Interact to bring them back.
+There are two kinds of board, both opened from the Player boards page:
 
-To move a card, click it and then click another slot. If that slot is full, the two cards swap.
+| Board | Address | OBS source size |
+| --- | --- | --- |
+| Whole party, 1 to 6 Survivors | `#/party/your-name` | 1920 × 1080 |
+| One Survivor | `#/board/your-name` | 1280 × 680 |
 
-Boards are saved in the browser that shows them. OBS has its own storage, so edits in a normal browser tab don't reach OBS.
+1. Open a party or board in your browser and set it up.
+2. Choose **Copy OBS link**. The link carries the whole setup.
+3. In OBS, add a Browser source and paste the link as the URL. It opens with the controls hidden.
+4. To change it during a stream, right-click the source, choose **Interact** and click the page to show the controls. Choose **Hide controls** when done.
+
+To move a card, click it and then click another slot. If that slot is full, the two cards swap. On a party board this also works between Survivors.
+
+A party board arranges the Survivors so the cards are as large as possible, so the source can be any size.
+
+Boards are saved in the browser that shows them, and OBS has its own storage. Changes made in OBS survive a refresh or restart. Changes made in a normal browser after copying the link reach OBS only when you copy a new link and paste it in, and that replaces the changes made in OBS.
 
 ## Put it on GitHub Pages
 

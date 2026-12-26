@@ -8,6 +8,8 @@ export const newBoard = (game) => ({
   game,
   controlsHidden: false,
   hoard: false,
+  // When the last link for OBS was copied or loaded here; see setupLink.js.
+  linkedAt: 0,
   // One layout per game, so switching games and back loses nothing.
   layouts: {},
 })
@@ -22,6 +24,7 @@ export function restoreBoard(saved, gameNames) {
   if (gameNames.includes(saved.game)) board.game = saved.game
   board.controlsHidden = saved.controlsHidden === true
   board.hoard = saved.hoard === true
+  if (Number.isFinite(saved.linkedAt)) board.linkedAt = saved.linkedAt
   if (isObject(saved.layouts)) {
     for (const [game, layout] of Object.entries(saved.layouts)) {
       if (!isObject(layout)) continue

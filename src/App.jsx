@@ -4,18 +4,26 @@ import { useHash } from './lib/useHash.js'
 import BoardPage from './pages/BoardPage.jsx'
 import BoardsPage from './pages/BoardsPage.jsx'
 import CardsPage from './pages/CardsPage.jsx'
+import PartyPage from './pages/PartyPage.jsx'
 
 export default function App() {
   const route = parseHash(useHash())
 
-  // The board page is see-through so OBS can lay it over the game.
+  // Board and party pages are see-through so OBS can lay it over the game.
   useEffect(() => {
     document.documentElement.dataset.page = route.page
     document.title =
       route.page === 'board' ? `${route.boardId} board | Survivor Kit` : 'Survivor Kit'
-  }, [route.page, route.boardId])
+    if (route.page === 'party') document.title = `${route.partyId} party | ${document.title}`
+  }, [route.page, route.boardId, route.partyId])
 
-  if (route.page === 'board') return <BoardPage key={route.boardId} boardId={route.boardId} />
+  // The setup is part of the key so that pasting a newer link loads it.
+  if (route.page === 'board') {
+    return <BoardPage key={`${route.boardId} ${route.setup}`} boardId={route.boardId} setup={route.setup} />
+  }
+  if (route.page === 'party') {
+    return <PartyPage key={`${route.partyId} ${route.setup}`} partyId={route.partyId} setup={route.setup} />
+  }
 
   return (
     <div className="site">
