@@ -62,7 +62,7 @@ export default function PartyPage({ partyId, setup, code }) {
       board,
       index,
       layout,
-      name: board.survivor || `Survivor ${index + 1}`,
+      name: board.survivor.toUpperCase() || `Survivor ${index + 1}`,
       groups: game.groups.map((group) => ({
         ...group, ids: slotIds(group, { hoard: board.hoard, filled: layout.slots }),
       })),
@@ -170,7 +170,7 @@ export default function PartyPage({ partyId, setup, code }) {
           return (
             <article key={index} className="party-member" aria-label={name}>
               {board.survivor && (
-                <h2 className="party-name" style={{ '--length': board.survivor.length }}>
+                <h2 className="party-name survivor-name" style={{ '--length': board.survivor.length }}>
                   <span>{board.survivor}</span>
                 </h2>
               )}
@@ -265,6 +265,7 @@ export default function PartyPage({ partyId, setup, code }) {
             {members.map(({ board, index, layout, name }) => (
               <li key={index}>
                 <input
+                  className="survivor-name"
                   aria-label={`Name of Survivor ${index + 1}`} placeholder={`Survivor ${index + 1}`}
                   value={board.survivor}
                   onChange={(event) => updateMember(index, { ...board, survivor: event.target.value })}

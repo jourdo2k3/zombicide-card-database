@@ -79,7 +79,7 @@ export default function BoardPage({ boardId, setup }) {
 
       <div className="strip">
         {/* An empty name keeps its space, so the cards stay where they are. */}
-        <h1 className="nameplate" data-empty={!board.survivor}>{board.survivor || '\u00a0'}</h1>
+        <h1 className="nameplate survivor-name" data-empty={!board.survivor}>{board.survivor || '\u00a0'}</h1>
         <div className="groups" style={{ '--card': CARD_WIDTH }}>
           {groups.map((group) => (
             <section key={group.label} className="group" aria-label={group.label}
@@ -139,6 +139,7 @@ export default function BoardPage({ boardId, setup }) {
           <label className="field">
             <span>Survivor</span>
             <input
+              className="survivor-name"
               value={board.survivor}
               onChange={(event) => change({ ...board, survivor: event.target.value })}
             />

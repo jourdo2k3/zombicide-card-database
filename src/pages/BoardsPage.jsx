@@ -29,7 +29,7 @@ function SavedList({ title, items, toHash }) {
       <h3>{title}</h3>
       <ul className="board-list">
         {items.map(({ id, names }) => (
-          <li key={id}><a href={toHash(id)}>{id}</a>{names && ` (${names})`}</li>
+          <li key={id}><a href={toHash(id)}>{id}</a>{names && ` (${names.toUpperCase()})`}</li>
         ))}
       </ul>
     </>
