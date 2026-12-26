@@ -204,7 +204,7 @@ export default function BoardPage({ boardId, setup }) {
           )}
         </div>
       )}
-      {editing && !picking && <SiteMenu />}
+      {editing && !picking && <SiteMenu page="board" />}
 
       {dragging.drag && (
         <DraggedCard {...dragging} card={findCard(layout.slots[dragging.drag.from])} />

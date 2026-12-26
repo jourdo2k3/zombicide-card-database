@@ -2,7 +2,7 @@
 
 Zombie Card Database is an unofficial Zombicide companion site with two parts:
 
-- **Cards**: search and filter the equipment cards.
+- **Card Database**: search and filter the equipment cards.
 - **Player boards**: the whole party's inventories, or one survivor's, on a see-through page for use as an OBS browser source.
 
 Not affiliated with the publishers of Zombicide.
