@@ -1,10 +1,13 @@
 import { useEffect } from 'react'
+import logo from './assets/logo.webp'
 import { parseHash } from './lib/routes.js'
 import { useHash } from './lib/useHash.js'
 import BoardPage from './pages/BoardPage.jsx'
 import BoardsPage from './pages/BoardsPage.jsx'
 import CardsPage from './pages/CardsPage.jsx'
 import PartyPage from './pages/PartyPage.jsx'
+
+const SITE_NAME = 'Zombie Card Database'
 
 export default function App() {
   const route = parseHash(useHash())
@@ -13,8 +16,9 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dataset.page = route.page
     document.title =
-      route.page === 'board' ? `${route.boardId} board | Survivor Kit` : 'Survivor Kit'
-    if (route.page === 'party') document.title = `${route.partyId} party | ${document.title}`
+      route.page === 'board' ? `${route.boardId} board | ${SITE_NAME}`
+      : route.page === 'party' ? `${route.partyId} party | ${SITE_NAME}`
+      : SITE_NAME
   }, [route.page, route.boardId, route.partyId])
 
   // The setup is part of the key so that pasting a newer link loads it.
@@ -28,7 +32,9 @@ export default function App() {
   return (
     <div className="site">
       <header className="site-header">
-        <a className="site-name" href="#/">Survivor Kit</a>
+        <a className="site-logo" href="#/">
+          <img src={logo} alt={SITE_NAME} />
+        </a>
         <nav aria-label="Main">
           <a href="#/" aria-current={route.page === 'cards' ? 'page' : undefined}>Cards</a>
           <a href="#/boards" aria-current={route.page === 'boards' ? 'page' : undefined}>

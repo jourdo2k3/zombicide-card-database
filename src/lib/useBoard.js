@@ -4,6 +4,7 @@ import { GAME_NAMES } from './cardData.js'
 import { restoreParty } from './party.js'
 import { applySetup } from './setupLink.js'
 
+// The site's first name. Changing this would lose everyone's saved boards.
 const PREFIX = 'survivor-kit:board:'
 const PARTY_PREFIX = 'survivor-kit:party:'
 
