@@ -54,7 +54,7 @@ A card printed in several decks or expansions needs only one image. A card witho
 | Game | Hands | Backpack | With Hoard |
 | --- | --- | --- | --- |
 | 2nd Edition | 2 | 3 | 5 in the backpack |
-| Undead or Alive | 3 | 3 | No Hoard switch |
+| Undead or Alive | 2, plus 1 Favorite Weapon | 3 | No Hoard switch |
 
 The **Hoard** switch in the board's controls adds the 2 extra backpack slots. If you switch it off while those slots hold cards, they stay until you move or remove the cards. To offer the switch in another game, add `hoardSlots: 2` to its backpack.
 

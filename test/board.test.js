@@ -40,7 +40,9 @@ test('slot counts for each game', () => {
   const counts = (name, options) => LAYOUTS[name].groups.map((group) => slotIds(group, options).length)
   assert.deepEqual(counts('2nd Edition'), [2, 3])
   assert.deepEqual(counts('2nd Edition', { hoard: true }), [2, 5])
-  assert.deepEqual(counts('Undead or Alive'), [3, 3])
+  assert.deepEqual(counts('Undead or Alive'), [2, 1, 3])
+  // A card saved in the third hand slot shows up as the Favorite Weapon.
+  assert.deepEqual(slotIds(LAYOUTS['Undead or Alive'].groups[1]), ['hand-3'])
   assert.equal(hasHoard(LAYOUTS['Undead or Alive']), false)
 })
 

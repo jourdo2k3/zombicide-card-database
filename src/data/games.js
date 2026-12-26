@@ -2,6 +2,8 @@
 //
 // Each key must match the "Zombicide Edition" column in cards.csv.
 //   groups       rows of slots; each slot holds one card
+//   firstSlot    number of the group's first slot, for a group that shares
+//                another group's id; 1 if left out
 //   hoardSlots   extra slots a group gains from the Hoard skill; leave it out
 //                for a game without Hoard and its board shows no Hoard switch
 //   inPlay       cards kept beside the inventory, with no slot limit
@@ -20,7 +22,8 @@ export const GAMES = {
   },
   'Undead or Alive': {
     groups: [
-      { id: 'hand', label: 'Hands', slots: 3 },
+      { id: 'hand', label: 'Hands', slots: 2 },
+      { id: 'hand', label: 'Favorite Weapon', slots: 1, firstSlot: 3 },
       { id: 'backpack', label: 'Backpack', slots: 3 },
     ],
     inPlay: { label: 'Always equipped', types: ['Invention'] },
@@ -46,6 +49,6 @@ export const hasHoard = (game) => game.groups.some((group) => group.hoardSlots >
 // a card stays until it is emptied, so switching Hoard off never hides a card.
 export function slotIds(group, { hoard = false, filled = {} } = {}) {
   const total = group.slots + (group.hoardSlots ?? 0)
-  return Array.from({ length: total }, (_, i) => `${group.id}-${i + 1}`)
+  return Array.from({ length: total }, (_, i) => `${group.id}-${(group.firstSlot ?? 1) + i}`)
     .filter((id, i) => i < group.slots || hoard || filled[id])
 }
