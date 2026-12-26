@@ -75,13 +75,16 @@ export const uniqueValues = (cards, pick) => [...new Set(cards.flatMap(pick))].s
 export const searchable = (value) =>
   value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
+// "expansion" is one name or a list of names; a card in any of them matches.
 export function filterCards(cards, filters) {
+  const expansions = [filters.expansion ?? []].flat().filter(Boolean)
   const words = searchable(filters.search ?? '').split(/\s+/).filter(Boolean)
   return cards.filter((card) => {
     if (filters.game && card.game !== filters.game) return false
-    if (filters.expansion && card.expansion !== filters.expansion) return false
+    if (expansions.length > 0 && !expansions.includes(card.expansion)) return false
     if (filters.deck && card.deck !== filters.deck) return false
     if (filters.type && !card.types.includes(filters.type)) return false
+    if (filters.hideWounds && card.types.includes('Wound')) return false
     if (filters.dualWield && !card.dualWield) return false
     if (filters.opensDoors && !card.opensDoors) return false
     const haystack = searchable(`${card.name} ${card.text}`)
