@@ -4,7 +4,8 @@ import { clearLayout, currentLayout, emptySlot, newBoard, placeCard, restoreBoar
 // returns a new party.
 
 export const MAX_SURVIVORS = 6
-const USUAL_SURVIVORS = 4
+export const SIZE_OPTIONS = Array.from({ length: MAX_SURVIVORS }, (_, i) => String(i + 1))
+export const USUAL_SURVIVORS = 4
 
 const isSize = (value) => Number.isInteger(value) && value >= 1 && value <= MAX_SURVIVORS
 
