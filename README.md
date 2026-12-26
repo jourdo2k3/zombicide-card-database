@@ -39,6 +39,8 @@ card-images/{Zombicide Edition}/{Expansion}/{Deck}/{Card Name}.png
 card-images/2nd Edition/Core Box/Epic/Ma's Shotgun.png
 ```
 
+Cards are drawn at the size ratio of the real ones, 41 × 63 mm. Crop images to the card's edge, at least 600 × 922 pixels if you can. An image with other proportions is shown whole, with a gap at the sides or top.
+
 Capitals, accents and punctuation don't have to match the CSV. A card with an image shows the image, and the rest show as text. Run `npm run check-images` to find mistakes.
 
 ## Change the inventory slots
@@ -48,7 +50,7 @@ Capitals, accents and punctuation don't have to match the CSV. A card with an im
 ## Use a board in OBS
 
 1. On the Player boards page, name a board and copy its address, which ends in `#/board/your-name`.
-2. In OBS, add a Browser source with that address, 1280 wide and 600 high. A tall, narrow source also works.
+2. In OBS, add a Browser source with that address, 1280 wide and 680 high. A tall, narrow source also works.
 3. Right-click the source, choose **Interact**, and fill the board.
 4. Choose **Hide controls**. Click anywhere on the board in Interact to bring them back.
 

@@ -43,18 +43,7 @@ function CardText({ text }) {
   )
 }
 
-export default function CardFace({ card, showSource = false }) {
-  if (card.image) {
-    return (
-      <div className="card card-image">
-        <img src={card.image} alt={card.name} loading={showSource ? 'lazy' : 'eager'} />
-        {showSource && (
-          <p className="card-source">{card.expansion}, {card.deck} ×{card.quantity}</p>
-        )}
-      </div>
-    )
-  }
-
+function TextCard({ card }) {
   const traits = [
     ...new Set(card.profiles.map((profile) => AMMO_LABELS[profile.ammo]).filter(Boolean)),
     card.dualWield && 'Dual wield',
@@ -73,6 +62,24 @@ export default function CardFace({ card, showSource = false }) {
         ))}
         {traits.length > 0 && <p className="traits">{traits.join(' · ')}</p>}
         {card.text && <p className="card-text"><CardText text={card.text} /></p>}
+      </div>
+    </div>
+  )
+}
+
+// The frame has the proportions of a real card, whether it holds an image or text.
+export default function CardFace({ card, showSource = false }) {
+  return (
+    <div className="card-item">
+      <div className="card-frame">
+        {card.image ? (
+          <img
+            className="card-image" src={card.image} alt={card.name}
+            loading={showSource ? 'lazy' : 'eager'}
+          />
+        ) : (
+          <TextCard card={card} />
+        )}
       </div>
       {showSource && (
         <p className="card-source">{card.expansion}, {card.deck} ×{card.quantity}</p>
