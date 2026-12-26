@@ -164,10 +164,16 @@ export default function PartyPage({ partyId, setup }) {
           const rows = fit.stacked ? groupRows(groups) : [groups]
           return (
             <article key={index} className="party-member" aria-label={name}>
-              <div className="party-name">{board.survivor && <h2>{board.survivor}</h2>}</div>
-              {rows.map((row, i) => (
-                <div key={i} className="party-row">{row.map((group) => renderGroup(group, member))}</div>
-              ))}
+              {board.survivor && (
+                <h2 className="party-name" style={{ '--length': board.survivor.length }}>
+                  <span>{board.survivor}</span>
+                </h2>
+              )}
+              <div className="party-rows">
+                {rows.map((row, i) => (
+                  <div key={i} className="party-row">{row.map((group) => renderGroup(group, member))}</div>
+                ))}
+              </div>
               {layout.inPlay.length > 0 && (
                 <ul className="party-strip" aria-label={game.inPlay.label}>
                   {layout.inPlay.map((cardId, i) => (
