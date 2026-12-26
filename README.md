@@ -76,7 +76,7 @@ The controls and the card list open below the boards, never over them. To keep t
 
 To move a card, drag it to another slot, or click it and then click the slot. If that slot is full, the two cards swap. On a party board this also works between Survivors.
 
-A party board arranges the Survivors so the cards are as large as possible, so the source can be any size. Cards are always sized as if everyone had Hoard, in every game. They keep their size and place when you switch Hoard or the game, add wounds or show the controls. Only the number of Survivors and the source's size change the layout.
+A party board keeps each Survivor's cards in one row, places Survivors side by side on a wide source, and makes the cards as large as will fit, so the source can be any size. Cards are always sized as if everyone had Hoard, in every game. They keep their size and place when you switch Hoard or the game, add wounds or show the controls. Only the number of Survivors and the source's size change the layout.
 
 Boards are saved in the browser that shows them, and OBS has its own storage. Changes made in OBS survive a refresh or restart. Changes made in a normal browser after copying the link reach OBS only when you copy a new link and paste it in, and that replaces the changes made in OBS.
 

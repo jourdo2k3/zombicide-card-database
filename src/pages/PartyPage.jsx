@@ -4,7 +4,7 @@ import CopyLink from '../components/CopyLink.jsx'
 import DraggedCard from '../components/DraggedCard.jsx'
 import Select from '../components/Select.jsx'
 import Slot from '../components/Slot.jsx'
-import { FULL_INVENTORIES, getGame, groupRows, hasHoard, slotIcon, slotIds } from '../data/games.js'
+import { FULL_INVENTORIES, getGame, hasHoard, slotIcon, slotIds } from '../data/games.js'
 import { addInPlay, currentLayout, emptySlot, placeCard, removeInPlay } from '../lib/board.js'
 import { CARDS, findCard, GAME_NAMES } from '../lib/cardData.js'
 import { clearParty, MAX_SURVIVORS, moveInParty, setGame, setMember } from '../lib/party.js'
@@ -161,7 +161,6 @@ export default function PartyPage({ partyId, setup }) {
       >
         {members.map((member) => {
           const { board, groups, index, layout, name } = member
-          const rows = fit.stacked ? groupRows(groups) : [groups]
           return (
             <article key={index} className="party-member" aria-label={name}>
               {board.survivor && (
@@ -169,11 +168,7 @@ export default function PartyPage({ partyId, setup }) {
                   <span>{board.survivor}</span>
                 </h2>
               )}
-              <div className="party-rows">
-                {rows.map((row, i) => (
-                  <div key={i} className="party-row">{row.map((group) => renderGroup(group, member))}</div>
-                ))}
-              </div>
+              <div className="party-row">{groups.map((group) => renderGroup(group, member))}</div>
               {layout.inPlay.length > 0 && (
                 <ul className="party-strip" aria-label={game.inPlay.label}>
                   {layout.inPlay.map((cardId, i) => (

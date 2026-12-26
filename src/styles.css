@@ -230,9 +230,7 @@ main h1 { font-size: 2.4rem; margin-bottom: 18px; }
   max-height: 100%; font-size: clamp(1em, 28em / var(--length), 2em); line-height: 1;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.party-rows { grid-area: 1 / 2; }
-.party-row { display: flex; gap: var(--groupGap); }
-.party-row + .party-row { margin-top: var(--gap); }
+.party-row { grid-area: 1 / 2; display: flex; gap: var(--groupGap); }
 .party-slots { display: flex; gap: var(--gap); }
 .party-slots .slot { width: var(--card); }
 .party-strip { grid-area: 2 / 2; height: var(--strip); margin-top: var(--gap); display: flex; gap: 0.4em; }
