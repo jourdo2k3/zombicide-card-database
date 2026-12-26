@@ -142,11 +142,11 @@ main h1 { font-size: 2.4rem; margin-bottom: 18px; }
 
 /* The strip fills the width of the source, so text grows with it. */
 .strip { --gap: 0.8em; --group-gap: 1.6em; font-size: clamp(9px, 1.22vw, 40px); padding: 0.8em; }
-.nameplate, .group h2, .in-play h2 {
+.nameplate, .in-play h2 {
   width: fit-content; padding: 0.15em 0.6em; border-radius: 0.2em; background: var(--ground);
 }
 .nameplate { font-size: 2em; color: var(--hazard); margin-bottom: 0.3em; overflow-wrap: anywhere; }
-.group h2, .in-play h2 { font-size: 1.2em; font-weight: 600; margin-bottom: 0.35em; }
+.in-play h2 { font-size: 1.2em; font-weight: 600; margin-bottom: 0.35em; }
 .groups { display: flex; gap: var(--group-gap); }
 .group { flex: none; width: calc(var(--card) * var(--slots) + (var(--slots) - 1) * var(--gap)); min-width: 0; display: flex; flex-direction: column; }
 .slots { display: grid; grid-template-columns: repeat(var(--slots), minmax(0, 1fr)); gap: var(--gap); }
@@ -155,6 +155,16 @@ main h1 { font-size: 2.4rem; margin-bottom: 18px; }
   width: 100%; aspect-ratio: var(--card-ratio); display: grid; place-items: center; border: 0.15em dashed rgb(233 238 240 / 0.6); border-radius: 0.4em;
   background: rgb(29 34 36 / 0.55); font-weight: 600;
 }
+/* Sits between a two-line name and the ammo symbol on the printed cards, so it
+   covers only the art. */
+.slot-badge {
+  position: absolute; top: 20.5%; right: 4%; width: 20%; aspect-ratio: 1; padding: 2.5%;
+  border-radius: 0.3em; background: rgb(29 34 36 / 0.88); color: var(--text); pointer-events: none;
+}
+.slot-badge svg { display: block; width: 100%; height: 100%; }
+/* A text card has its numbers there, so the badge goes in a gap left in its heading. */
+.slot-badge[data-on-text='true'] { top: 2.5%; }
+.slot .card-head::before { content: ''; float: right; width: 18cqw; height: 18cqw; }
 .slot[data-target='true'] .cover { box-shadow: 0 0 0 3px var(--hazard); }
 /* Lets a finger drag a card instead of scrolling. */
 .slot[data-filled='true'] .cover { cursor: grab; touch-action: none; }
@@ -208,9 +218,9 @@ main h1 { font-size: 2.4rem; margin-bottom: 18px; }
   display: grid; grid-template-columns: var(--name) minmax(0, 1fr); grid-template-rows: max-content;
   column-gap: var(--gap); align-content: start; min-width: 0;
 }
-/* Beside the cards only, reading from bottom to top. */
+/* As tall as the cards, reading from bottom to top. */
 .party-name {
-  grid-area: 1 / 1; contain: size; margin-top: var(--label); padding: 0.6em 0;
+  grid-area: 1 / 1; contain: size; padding: 0.6em 0;
   display: flex; align-items: center; justify-content: center;
   border-radius: 0.4em; background: var(--ground); color: var(--hazard); font-size: 1em;
   writing-mode: vertical-rl; rotate: 180deg;
@@ -221,11 +231,6 @@ main h1 { font-size: 2.4rem; margin-bottom: 18px; }
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .party-rows { grid-area: 1 / 2; }
-.party-group h3 {
-  width: fit-content; max-width: 100%; border-radius: 0.2em; background: var(--ground);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.party-group h3 { height: 1.35em; padding: 0 0.5em; font-size: 1.05em; font-weight: 600; line-height: 1.35; margin-bottom: 0.17em; }
 .party-row { display: flex; gap: var(--groupGap); }
 .party-row + .party-row { margin-top: var(--gap); }
 .party-slots { display: flex; gap: var(--gap); }

@@ -117,8 +117,7 @@ export default function PartyPage({ partyId, setup }) {
   }
 
   const renderGroup = (group, { board, index, layout, name }) => (
-    <section key={group.label} className="party-group">
-      <h3>{group.label}</h3>
+    <section key={group.label} aria-label={group.label}>
       <div className="party-slots">
         {group.ids.map((slotId, i) => (
           <Slot
@@ -126,6 +125,7 @@ export default function PartyPage({ partyId, setup }) {
             id={toSlotName(index, slotId)}
             dragging={dragging}
             label={`${name}'s ${group.label.toLowerCase()} slot${group.ids.length > 1 ? ` ${i + 1}` : ''}`}
+            icon={group.icon}
             cardId={layout.slots[slotId]}
             editing={editing}
             clean

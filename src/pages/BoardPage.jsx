@@ -82,9 +82,8 @@ export default function BoardPage({ boardId, setup }) {
         <h1 className="nameplate" data-empty={!board.survivor}>{board.survivor || '\u00a0'}</h1>
         <div className="groups" style={{ '--card': CARD_WIDTH }}>
           {groups.map((group) => (
-            <section key={group.label} className="group"
+            <section key={group.label} className="group" aria-label={group.label}
               style={{ '--slots': group.ids.length, '--columns': Math.min(group.ids.length, 3) }}>
-              <h2>{group.label}</h2>
               <div className="slots">
                 {group.ids.map((slotId, i) => (
                   <Slot
@@ -92,6 +91,7 @@ export default function BoardPage({ boardId, setup }) {
                     id={slotId}
                     dragging={dragging}
                     label={`${group.label.toLowerCase()} slot${group.ids.length > 1 ? ` ${i + 1}` : ''}`}
+                    icon={group.icon}
                     cardId={layout.slots[slotId]}
                     editing={editing}
                     selected={selected === slotId}
