@@ -3,13 +3,21 @@ import CardPicker from '../components/CardPicker.jsx'
 import CopyLink from '../components/CopyLink.jsx'
 import Select from '../components/Select.jsx'
 import Slot from '../components/Slot.jsx'
-import { getGame, hasHoard, slotIds } from '../data/games.js'
+import { FULL_INVENTORIES, getGame, hasHoard, slotIds } from '../data/games.js'
 import {
   addInPlay, clearLayout, currentLayout, emptySlot, moveCard, placeCard, removeInPlay,
 } from '../lib/board.js'
 import { CARDS, findCard, GAME_NAMES } from '../lib/cardData.js'
 import { boardHash } from '../lib/routes.js'
 import { useBoard } from '../lib/useBoard.js'
+
+// The card width that fits the fullest inventory of every game in one row, so
+// switching Hoard or the game never resizes the cards.
+const CARD_WIDTH = `min(${FULL_INVENTORIES.map((rows) => {
+  const counts = rows.flat()
+  const slots = counts.reduce((total, count) => total + count, 0)
+  return `(100% - ${slots - counts.length} * var(--gap) - ${counts.length - 1} * var(--group-gap)) / ${slots}`
+}).join(', ')})`
 
 export default function BoardPage({ boardId, setup }) {
   const { board, change, saveFailed } = useBoard(boardId, setup)
@@ -36,6 +44,7 @@ export default function BoardPage({ boardId, setup }) {
   }
 
   const clickSlot = (slotId) => {
+    setPicking(null)
     if (selected === slotId) setSelected(null)
     else if (selected) {
       change(moveCard(board, selected, slotId))
@@ -51,8 +60,69 @@ export default function BoardPage({ boardId, setup }) {
   }
 
   return (
-    <div className="board" data-editing={editing} onClick={editing ? undefined : () => setHidden(false)}>
-      {editing ? (
+    <div className="board" data-picking={picking !== null} onClick={editing ? undefined : () => setHidden(false)}>
+      {!editing && (
+        <button type="button" className="show-controls" onClick={() => setHidden(false)}>
+          Show controls
+        </button>
+      )}
+
+      <div className="strip">
+        {/* An empty name keeps its space, so the cards stay where they are. */}
+        <h1 className="nameplate" data-empty={!board.survivor}>{board.survivor || '\u00a0'}</h1>
+        <div className="groups" style={{ '--card': CARD_WIDTH }}>
+          {groups.map((group) => (
+            <section key={group.label} className="group"
+              style={{ '--slots': group.ids.length, '--columns': Math.min(group.ids.length, 3) }}>
+              <h2>{group.label}</h2>
+              <div className="slots">
+                {group.ids.map((slotId, i) => (
+                  <Slot
+                    key={slotId}
+                    label={`${group.label.toLowerCase()} slot${group.ids.length > 1 ? ` ${i + 1}` : ''}`}
+                    cardId={layout.slots[slotId]}
+                    editing={editing}
+                    selected={selected === slotId}
+                    moving={selected !== null && selected !== slotId}
+                    onClick={() => clickSlot(slotId)}
+                    onReplace={() => setPicking({ slotId })}
+                    onRemove={() => {
+                      change(emptySlot(board, slotId))
+                      setSelected(null)
+                    }}
+                  />
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+        {layout.inPlay.length > 0 && (
+          <section className="in-play">
+            <h2>{game.inPlay.label}</h2>
+            <ul>
+              {layout.inPlay.map((cardId, i) => {
+                const card = findCard(cardId)
+                return (
+                  <li key={`${cardId}-${i}`}>
+                    <strong>{card.name}</strong>
+                    {card.text && <span>{card.text}</span>}
+                    {editing && (
+                      <button
+                        type="button" className="button" aria-label={`Remove ${card.name}`}
+                        onClick={() => change(removeInPlay(board, i))}
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+        )}
+      </div>
+
+      {editing && !picking && (
         <div className="controls">
           <label className="field">
             <span>Survivor</span>
@@ -109,68 +179,11 @@ export default function BoardPage({ boardId, setup }) {
             </p>
           )}
         </div>
-      ) : (
-        <button type="button" className="show-controls" onClick={() => setHidden(false)}>
-          Show controls
-        </button>
       )}
-
-      <div className="strip">
-        {board.survivor && <h1 className="nameplate">{board.survivor}</h1>}
-        <div className="groups">
-          {groups.map((group) => (
-            <section key={group.label} className="group"
-              style={{ '--slots': group.ids.length, '--columns': Math.min(group.ids.length, 3) }}>
-              <h2>{group.label}</h2>
-              <div className="slots">
-                {group.ids.map((slotId, i) => (
-                  <Slot
-                    key={slotId}
-                    label={`${group.label.toLowerCase()} slot${group.ids.length > 1 ? ` ${i + 1}` : ''}`}
-                    cardId={layout.slots[slotId]}
-                    editing={editing}
-                    selected={selected === slotId}
-                    moving={selected !== null && selected !== slotId}
-                    onClick={() => clickSlot(slotId)}
-                    onReplace={() => setPicking({ slotId })}
-                    onRemove={() => {
-                      change(emptySlot(board, slotId))
-                      setSelected(null)
-                    }}
-                  />
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
-        {layout.inPlay.length > 0 && (
-          <section className="in-play">
-            <h2>{game.inPlay.label}</h2>
-            <ul>
-              {layout.inPlay.map((cardId, i) => {
-                const card = findCard(cardId)
-                return (
-                  <li key={`${cardId}-${i}`}>
-                    <strong>{card.name}</strong>
-                    {card.text && <span>{card.text}</span>}
-                    {editing && (
-                      <button
-                        type="button" className="button" aria-label={`Remove ${card.name}`}
-                        onClick={() => change(removeInPlay(board, i))}
-                      >
-                        Remove
-                      </button>
-                    )}
-                  </li>
-                )
-              })}
-            </ul>
-          </section>
-        )}
-      </div>
 
       {picking && (
         <CardPicker
+          key={picking.slotId ?? 'in play'}
           title={picking.inPlay ? `Add to ${game.inPlay.label.toLowerCase()}` : 'Choose a card'}
           cards={gameCards.filter((card) => goesInPlay(card) === Boolean(picking.inPlay))}
           onPick={pick}

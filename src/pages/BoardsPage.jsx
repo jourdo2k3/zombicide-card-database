@@ -68,11 +68,15 @@ export default function BoardsPage() {
           <li>Choose Copy OBS link. The link carries everything you set up.</li>
           <li>
             In OBS, add a Browser source and paste the link as the URL. Set the size to 1920 × 1080
-            for a party, or 1280 × 680 for one Survivor.
+            for a party (1920 × 1400 for 5 or 6 Survivors), or 1280 × 680 for one Survivor.
           </li>
           <li>
             To make changes during the stream, right-click the source, choose Interact and click the
             page to show the controls.
+          </li>
+          <li>
+            On a party page, the controls and card list open below the boards. Crop that part of the
+            source in your scene to keep it off the stream. The page tells you how many pixels.
           </li>
         </ol>
         <p>

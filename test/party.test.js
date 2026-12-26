@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { currentLayout, placeCard, restoreBoard } from '../src/lib/board.js'
+import { FULL_INVENTORIES } from '../src/data/games.js'
 import { moveInParty, restoreParty, setGame, setMember } from '../src/lib/party.js'
 import { fitParty } from '../src/lib/partyLayout.js'
 import { applySetup, encodeSetup, stampLink } from '../src/lib/setupLink.js'
@@ -63,29 +64,24 @@ test('reloading a link keeps later changes, and only a newer link replaces them'
   assert.equal(applySetup(updated, link, restore), updated)
 })
 
+const fit = (count, page = {}) =>
+  fitParty({ width: 1904, height: 980, count, inventories: FULL_INVENTORIES, ...page })
+
 test('four Survivors sit two by two on a stream-sized page', () => {
-  const page = { width: 1904, height: 1064, pageHeight: 1080, breakAt: 1 }
-  const four = fitParty({ ...page, members: Array(4).fill([2, 3]) })
+  const four = fit(4)
   assert.deepEqual([four.columns, four.stacked], [2, false])
-  assert.ok(four.cardWidth > 160)
-  // Hoard for one Survivor widens only that column.
-  const oneHoard = fitParty({ ...page, members: [[2, 5], [2, 3], [2, 3], [2, 3]] })
-  const allHoard = fitParty({ ...page, members: Array(4).fill([2, 5]) })
-  assert.ok(oneHoard.cardWidth > allHoard.cardWidth)
+  assert.ok(four.cardWidth > 120)
 })
 
-test('showing the controls or adding a wound never rearranges the party', () => {
+test('every party size has room for the fullest inventory in any game', () => {
+  assert.deepEqual(FULL_INVENTORIES, [[[2], [5]], [[2, 1], [3]]])
   for (let count = 1; count <= 6; count += 1) {
-    for (const slots of [[2, 3], [2, 5]]) {
-      for (const pageHeight of [400, 720, 900, 1080]) {
-        const fit = (height, hasStrip) => {
-          const { columns, stacked } = fitParty({
-            width: 1904, height, pageHeight, hasStrip, breakAt: 1, members: Array(count).fill(slots),
-          })
-          return [columns, stacked]
-        }
-        assert.deepEqual(fit(pageHeight - 100, true), fit(pageHeight - 16, false))
-      }
+    for (const page of [{}, { width: 1264, height: 620 }, { width: 484, height: 900 }]) {
+      const { width, height } = { width: 1904, height: 980, ...page }
+      const { cardWidth, columns, memberWidth, memberHeight, stacked } = fit(count, page)
+      assert.ok(memberWidth >= cardWidth * (stacked ? 5 : 7))
+      assert.ok(columns * memberWidth <= width)
+      assert.ok(Math.ceil(count / columns) * memberHeight <= height)
     }
   }
 })

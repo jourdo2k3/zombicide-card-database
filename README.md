@@ -64,7 +64,7 @@ There are two kinds of board, both opened from the Player boards page:
 
 | Board | Address | OBS source size |
 | --- | --- | --- |
-| Whole party, 1 to 6 Survivors | `#/party/your-name` | 1920 × 1080 |
+| Whole party, 1 to 6 Survivors | `#/party/your-name` | 1920 × 1080, or 1920 × 1400 for 5 or 6 |
 | One Survivor | `#/board/your-name` | 1280 × 680 |
 
 1. Open a party or board in your browser and set it up.
@@ -72,11 +72,15 @@ There are two kinds of board, both opened from the Player boards page:
 3. In OBS, add a Browser source and paste the link as the URL. It opens with the controls hidden.
 4. To change it during a stream, right-click the source, choose **Interact** and click the page to show the controls. Choose **Hide controls** when done.
 
+The controls and the card list open below the boards, never over them. To keep them off a party's stream, crop the bottom of the source in the scene. The controls say how many pixels to crop.
+
 To move a card, click it and then click another slot. If that slot is full, the two cards swap. On a party board this also works between Survivors.
 
-A party board arranges the Survivors so the cards are as large as possible, so the source can be any size.
+A party board arranges the Survivors so the cards are as large as possible, so the source can be any size. Cards are always sized as if everyone had Hoard, in every game. They keep their size and place when you switch Hoard or the game, add wounds or show the controls. Only the number of Survivors and the source's size change the layout.
 
 Boards are saved in the browser that shows them, and OBS has its own storage. Changes made in OBS survive a refresh or restart. Changes made in a normal browser after copying the link reach OBS only when you copy a new link and paste it in, and that replaces the changes made in OBS.
+
+A game added to `src/data/games.js` with more slots than the others makes the cards smaller on every board.
 
 ## Put it on GitHub Pages
 
