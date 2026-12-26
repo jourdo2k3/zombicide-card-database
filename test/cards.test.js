@@ -85,6 +85,20 @@ test('filters find a card by any printing and show that printing', () => {
   assert.equal(findGroups({ search: 'fire axe', expansion: 'Rio Z Janeiro', deck: 'Advanced' }).length, 0)
 })
 
+test('several expansions can be picked at once', () => {
+  const count = (expansion) => filterCards(cards, { game: '2nd Edition', expansion }).length
+  assert.equal(count(['PariZ', 'Reboot Box']), count('PariZ') + count('Reboot Box'))
+  assert.equal(count([]), count(''))
+})
+
+test('Hide Wound Cards leaves out the Wound cards and nothing else', () => {
+  const kept = filterCards(cards, { hideWounds: true })
+  const wounds = filterCards(cards, { type: 'Wound' })
+  assert.ok(wounds.length > 0)
+  assert.equal(kept.length, cards.length - wounds.length)
+  assert.ok(kept.every((card) => card.deck !== 'Wound'))
+})
+
 test('tags name the deck only when an expansion has the card in two', () => {
   const [{ printings }] = findGroups({ search: 'flashlight' })
   const labels = printings.map((card) => printingLabel(card, printings))
