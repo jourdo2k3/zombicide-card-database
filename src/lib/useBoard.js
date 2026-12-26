@@ -109,3 +109,14 @@ export function savedList() {
 
 // Saves an empty party with the chosen number of Survivors, ready to open.
 export const startParty = (partyId, size) => write(PARTY_PREFIX + partyId, toParty({ size }))
+
+// Deletes a party or board from this browser. `key` comes from savedList.
+export function deleteSaved(key) {
+  try {
+    localStorage.removeItem(key)
+    const { [key]: _, ...opened } = read(OPENED_KEY, (saved) => saved) ?? {}
+    write(OPENED_KEY, opened)
+  } catch {
+    // Storage is blocked, so the board stays in the list.
+  }
+}
