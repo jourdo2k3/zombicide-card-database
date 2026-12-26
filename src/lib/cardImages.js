@@ -1,12 +1,4 @@
-import { searchable } from './cards.js'
-
-// Cards with the same key are the same card printed in several decks or
-// expansions: same game, name, stats and text.
-const printKey = (card) =>
-  JSON.stringify([
-    card.game, searchable(card.name), card.types, card.profiles,
-    card.dualWield, card.opensDoors, searchable(card.text),
-  ])
+import { printKey } from './cards.js'
 
 // Gives each card its image, as a map from card id to { image, borrowed }.
 // A card's own image always wins. Without one, it borrows from an identical
