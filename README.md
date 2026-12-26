@@ -74,6 +74,8 @@ There are two kinds of board, both opened from the Player boards page:
 
 The controls and the card list open below the boards, never over them. To keep them off a party's stream, crop the bottom of the source in the scene. The controls say how many pixels to crop.
 
+Green **Crop lines** mark the same-size area around each Survivor on a party page, for showing one Survivor at a time from a cropped copy of the source. The controls list the crop for each board, and cropping to those numbers leaves the lines out. The lines show in OBS too, until you switch them off in the controls and copy a new link.
+
 To move a card, drag it to another slot, or click it and then click the slot. If that slot is full, the two cards swap. On a party board this also works between Survivors.
 
 A party board keeps each Survivor's cards in one row, places Survivors side by side on a wide source, and makes the cards as large as will fit, so the source can be any size. Cards are always sized as if everyone had Hoard, in every game. They keep their size and place when you switch Hoard or the game, add wounds or show the controls. Only the number of Survivors and the source's size change the layout.

@@ -19,6 +19,8 @@ export function restoreParty(saved, gameNames) {
     linkedAt,
     // The last code loaded from the page's address; see partyCode.js.
     code: typeof saved?.code === 'string' ? saved.code : '',
+    // Outlines around the boards, to line up crops in OBS.
+    cropLines: saved?.cropLines !== false,
     size: isSize(saved?.size) ? saved.size : USUAL_SURVIVORS,
     members: Array.from({ length: MAX_SURVIVORS }, (_, i) => ({
       ...(members[i] ? restoreBoard(members[i], gameNames) : newBoard(game)), game,
