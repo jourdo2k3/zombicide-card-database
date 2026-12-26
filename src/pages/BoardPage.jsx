@@ -2,7 +2,7 @@ import { useState } from 'react'
 import CardFace from '../components/CardFace.jsx'
 import CardPicker from '../components/CardPicker.jsx'
 import Select from '../components/Select.jsx'
-import { getGame, slotIds } from '../data/games.js'
+import { getGame, hasHoard, slotIds } from '../data/games.js'
 import {
   addInPlay, clearLayout, currentLayout, emptySlot, moveCard, placeCard, removeInPlay,
 } from '../lib/board.js'
@@ -48,6 +48,11 @@ export default function BoardPage({ boardId }) {
   const editing = !board.controlsHidden
   const game = getGame(board.game)
   const layout = currentLayout(board)
+  const groups = game.groups.map((group) => ({
+    ...group, ids: slotIds(group, { hoard: board.hoard, filled: layout.slots }),
+  }))
+  const hoardCardsLeft = !board.hoard
+    && groups.some((group) => group.ids.length > group.slots)
   const goesInPlay = (card) => card.types.some((type) => game.inPlay.types.includes(type))
   const gameCards = CARDS.filter((card) => card.game === board.game)
 
@@ -90,6 +95,15 @@ export default function BoardPage({ boardId }) {
               change({ ...board, game: name })
             }}
           />
+          {hasHoard(game) && (
+            <label className="check">
+              <input
+                type="checkbox" checked={board.hoard}
+                onChange={(event) => change({ ...board, hoard: event.target.checked })}
+              />
+              Hoard
+            </label>
+          )}
           <button type="button" className="button button-quiet" onClick={() => setPicking({ inPlay: true })}>
             Add to {game.inPlay.label.toLowerCase()}
           </button>
@@ -110,6 +124,11 @@ export default function BoardPage({ boardId }) {
           >
             Hide controls
           </button>
+          {hoardCardsLeft && (
+            <p className="warning" role="status">
+              Hoard is off. Its extra slots go away once you move or remove their cards.
+            </p>
+          )}
           {saveFailed && (
             <p className="warning" role="alert">
               This browser is blocking storage, so the board will be lost on refresh.
@@ -125,11 +144,11 @@ export default function BoardPage({ boardId }) {
       <div className="strip">
         {board.survivor && <h1 className="nameplate">{board.survivor}</h1>}
         <div className="groups">
-          {game.groups.map((group) => (
-            <section key={group.id} className="group" style={{ '--slots': group.slots }}>
+          {groups.map((group) => (
+            <section key={group.id} className="group" style={{ '--slots': group.ids.length }}>
               <h2>{group.label}</h2>
               <div className="slots">
-                {slotIds(group).map((slotId, i) => (
+                {group.ids.map((slotId, i) => (
                   <Slot
                     key={slotId}
                     label={`${group.label.toLowerCase()} slot ${i + 1}`}

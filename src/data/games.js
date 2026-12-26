@@ -1,10 +1,9 @@
 // Inventory layout for each game on the Player Board.
 //
-// PLACEHOLDER: these slot counts are a starting point, not official rules.
-// Check them against the rulebooks and edit this file to correct them.
-//
 // Each key must match the "Zombicide Edition" column in cards.csv.
 //   groups       rows of slots; each slot holds one card
+//   hoardSlots   extra slots a group gains from the Hoard skill; leave it out
+//                for a game without Hoard and its board shows no Hoard switch
 //   inPlay       cards kept beside the inventory, with no slot limit
 //   inPlay.types values from the "Type" column that go there instead of a slot
 //
@@ -15,13 +14,13 @@ export const GAMES = {
   '2nd Edition': {
     groups: [
       { id: 'hand', label: 'Hands', slots: 2 },
-      { id: 'backpack', label: 'Backpack', slots: 3 },
+      { id: 'backpack', label: 'Backpack', slots: 3, hoardSlots: 2 },
     ],
     inPlay: { label: 'Wounds', types: ['Wound'] },
   },
   'Undead or Alive': {
     groups: [
-      { id: 'hand', label: 'Hands', slots: 2 },
+      { id: 'hand', label: 'Hands', slots: 3 },
       { id: 'backpack', label: 'Backpack', slots: 3 },
     ],
     inPlay: { label: 'Always equipped', types: ['Invention'] },
@@ -41,6 +40,12 @@ export function getGame(name) {
   return GAMES[name] ?? FALLBACK
 }
 
-export function slotIds(group) {
-  return Array.from({ length: group.slots }, (_, i) => `${group.id}-${i + 1}`)
+export const hasHoard = (game) => game.groups.some((group) => group.hoardSlots > 0)
+
+// The slots to show for a group. With Hoard off, an extra slot that still holds
+// a card stays until it is emptied, so switching Hoard off never hides a card.
+export function slotIds(group, { hoard = false, filled = {} } = {}) {
+  const total = group.slots + (group.hoardSlots ?? 0)
+  return Array.from({ length: total }, (_, i) => `${group.id}-${i + 1}`)
+    .filter((id, i) => i < group.slots || hoard || filled[id])
 }
