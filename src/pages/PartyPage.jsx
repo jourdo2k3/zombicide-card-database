@@ -8,14 +8,13 @@ import Slot from '../components/Slot.jsx'
 import { FULL_INVENTORIES, getGame, hasHoard, slotIcon, slotIds } from '../data/games.js'
 import { addInPlay, currentLayout, emptySlot, placeCard, removeInPlay } from '../lib/board.js'
 import { CARDS, findCard, GAME_NAMES } from '../lib/cardData.js'
-import { clearParty, MAX_SURVIVORS, moveInParty, setGame, setMember } from '../lib/party.js'
+import { clearParty, moveInParty, setGame, setMember, SIZE_OPTIONS } from '../lib/party.js'
 import { cropAreas, fitParty, SIZES } from '../lib/partyLayout.js'
 import { encodeParty, MAX_CHAT_LINK } from '../lib/partyCode.js'
 import { fullAddress, partyHash } from '../lib/routes.js'
 import { useParty } from '../lib/useBoard.js'
 import { useCardDrag } from '../lib/useCardDrag.js'
 
-const SIZE_OPTIONS = Array.from({ length: MAX_SURVIVORS }, (_, i) => String(i + 1))
 const SIZE_VARIABLES = Object.fromEntries(
   Object.entries(SIZES).map(([name, size]) => [`--${name}`, `calc(var(--card) * ${size})`]),
 )

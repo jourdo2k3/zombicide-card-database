@@ -106,3 +106,6 @@ export function savedList() {
   })
   return sortByLastOpened([...parties, ...boards], read(OPENED_KEY, (saved) => saved))
 }
+
+// Saves an empty party with the chosen number of Survivors, ready to open.
+export const startParty = (partyId, size) => write(PARTY_PREFIX + partyId, toParty({ size }))

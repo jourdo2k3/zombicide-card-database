@@ -3,7 +3,7 @@
 Zombie Card Database is an unofficial Zombicide companion site with two parts:
 
 - **Card Database**: search and filter the equipment cards.
-- **Player boards**: the whole party's inventories, or one survivor's, on a see-through page for use as an OBS browser source.
+- **Player Boards**: the whole party's inventories on a see-through page for use as an OBS browser source.
 
 Not affiliated with the publishers of Zombicide.
 
@@ -60,7 +60,7 @@ The **Hoard** switch in the board's controls adds the 2 extra backpack slots. If
 
 ## Use a board in OBS
 
-There are two kinds of board, both opened from the Player boards page:
+Start a party on the Player Boards page: give it a name and choose how many Survivors it has. Boards for one Survivor made earlier still open from the same page or by address.
 
 | Board | Address | OBS source size |
 | --- | --- | --- |
