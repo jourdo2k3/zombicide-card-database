@@ -114,11 +114,13 @@ test('a code keeps what it does not carry, and works after cards are added', () 
   assert.equal(slots(partly, 0)['hand-2'], slots(incoming, 0)['hand-2'])
 })
 
-test('crop lines are on until switched off, and a code carries the choice', () => {
+test('crop lines are off until switched on, and a code carries the choice', () => {
   const party = fullParty(gameNames[0])
-  assert.equal(party.cropLines, true)
-  assert.equal(loadCode({ ...party, cropLines: false }, codeOf(party), data).cropLines, true)
-  const off = loadCode(party, codeOf({ ...party, cropLines: false }), data)
+  assert.equal(party.cropLines, false)
+  const on = loadCode(party, codeOf({ ...party, cropLines: true }), data)
+  assert.deepEqual([on.cropLines, on.size], [true, 6])
+  assert.equal(restore(JSON.parse(JSON.stringify(on))).cropLines, true)
+  const off = loadCode(on, codeOf(party), data)
   assert.deepEqual([off.cropLines, off.size], [false, 6])
   assert.equal(restore(JSON.parse(JSON.stringify(off))).cropLines, false)
 })
@@ -129,4 +131,12 @@ test('a code copied before crop lines existed still loads', () => {
   const loaded = loadCode(restore(null), old, data)
   assert.deepEqual([loaded.size, loaded.cropLines, loaded.members[0].survivor], [2, true, 'Ned'])
   assert.deepEqual(slots(loaded, 0), { 'hand-1': '2nd-edition/core-box/epic/mas-shotgun' })
+})
+
+test('a party saved before crop lines could be switched off still has them on', () => {
+  const { cropLines, ...saved } = restore(null)
+  assert.equal(cropLines, false)
+  assert.equal(restore({ size: 3 }).cropLines, false)
+  assert.equal(restore(saved).cropLines, true)
+  assert.equal(restore({ ...saved, cropLines: false }).cropLines, false)
 })
