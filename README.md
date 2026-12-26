@@ -74,7 +74,7 @@ Start a party on the Player Boards page: give it a name and choose how many Surv
 
 The controls and the card list open below the boards, never over them. To keep them off a party's stream, crop the bottom of the source in the scene.
 
-Green **Crop lines** mark the same-size area around each Survivor on a party page, for showing one Survivor at a time from a cropped copy of the source. Crop just inside a line to leave it out. The lines show in OBS too, until you switch them off in the controls and copy a new link.
+Switch on **Crop lines** in the controls to mark the same-size area around each Survivor on a party page, for showing one Survivor at a time from a cropped copy of the source. Crop just inside a line to leave it out. The lines start off. The OBS link carries your choice, so copy a new link after changing it.
 
 To move a card, drag it to another slot, or click it and then click the slot. If that slot is full, the two cards swap. On a party board this also works between Survivors.
 

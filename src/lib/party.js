@@ -21,7 +21,8 @@ export function restoreParty(saved, gameNames) {
     // The last code loaded from the page's address; see partyCode.js.
     code: typeof saved?.code === 'string' ? saved.code : '',
     // Outlines around the boards, to line up crops in OBS.
-    cropLines: saved?.cropLines !== false,
+    // Off in a new party. Parties saved before there was a choice had them on.
+    cropLines: Boolean(saved?.cropLines ?? saved?.members),
     size: isSize(saved?.size) ? saved.size : USUAL_SURVIVORS,
     members: Array.from({ length: MAX_SURVIVORS }, (_, i) => ({
       ...(members[i] ? restoreBoard(members[i], gameNames) : newBoard(game)), game,
