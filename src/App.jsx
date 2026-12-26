@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import logo from './assets/logo.webp'
+import Disclaimer from './components/Disclaimer.jsx'
 import SiteMenu from './components/SiteMenu.jsx'
 import { parseHash } from './lib/routes.js'
 import { useHash } from './lib/useHash.js'
@@ -41,7 +42,7 @@ export default function App() {
       </header>
       <main>{route.page === 'boards' ? <BoardsPage /> : <CardsPage query={route.query} />}</main>
       <footer className="site-footer">
-        Unofficial fan project, not affiliated with the publishers of Zombicide.
+        <Disclaimer />
       </footer>
     </div>
   )

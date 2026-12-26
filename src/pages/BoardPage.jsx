@@ -1,9 +1,9 @@
 import { useState } from 'react'
+import BoardFooter from '../components/BoardFooter.jsx'
 import CardPicker from '../components/CardPicker.jsx'
 import CopyLink from '../components/CopyLink.jsx'
 import DraggedCard from '../components/DraggedCard.jsx'
 import Select from '../components/Select.jsx'
-import SiteMenu from '../components/SiteMenu.jsx'
 import Slot from '../components/Slot.jsx'
 import { FULL_INVENTORIES, getGame, hasHoard, slotIcon, slotIds } from '../data/games.js'
 import {
@@ -204,7 +204,7 @@ export default function BoardPage({ boardId, setup }) {
           )}
         </div>
       )}
-      {editing && !picking && <SiteMenu page="board" />}
+      {editing && !picking && <BoardFooter page="board" />}
 
       {dragging.drag && (
         <DraggedCard {...dragging} card={findCard(layout.slots[dragging.drag.from])} />
