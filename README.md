@@ -74,7 +74,7 @@ There are two kinds of board, both opened from the Player boards page:
 
 The controls and the card list open below the boards, never over them. To keep them off a party's stream, crop the bottom of the source in the scene. The controls say how many pixels to crop.
 
-To move a card, click it and then click another slot. If that slot is full, the two cards swap. On a party board this also works between Survivors.
+To move a card, drag it to another slot, or click it and then click the slot. If that slot is full, the two cards swap. On a party board this also works between Survivors.
 
 A party board arranges the Survivors so the cards are as large as possible, so the source can be any size. Cards are always sized as if everyone had Hoard, in every game. They keep their size and place when you switch Hoard or the game, add wounds or show the controls. Only the number of Survivors and the source's size change the layout.
 

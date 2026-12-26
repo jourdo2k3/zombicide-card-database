@@ -137,6 +137,7 @@ main h1 { font-size: 2.4rem; margin-bottom: 18px; }
 .board[data-picking='true'] .strip { flex-grow: 0; }
 .board .picker { flex: 1 0 45%; }
 .nameplate[data-empty='true'] { visibility: hidden; }
+.hint { flex-basis: 100%; }
 .warning { flex-basis: 100%; color: var(--hazard); }
 
 /* The strip fills the width of the source, so text grows with it. */
@@ -155,6 +156,11 @@ main h1 { font-size: 2.4rem; margin-bottom: 18px; }
   background: rgb(29 34 36 / 0.55); font-weight: 600;
 }
 .slot[data-target='true'] .cover { box-shadow: 0 0 0 3px var(--hazard); }
+/* Lets a finger drag a card instead of scrolling. */
+.slot[data-filled='true'] .cover { cursor: grab; touch-action: none; }
+.slot[data-dragged='true'] .card-frame { opacity: 0.35; }
+.slot[data-over='true'] .cover { box-shadow: 0 0 0 4px var(--hazard); }
+.dragged-card { position: fixed; z-index: 2; pointer-events: none; filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.6)); }
 .slot-actions {
   position: absolute; inset: 0 0 auto; z-index: 1; min-height: max(100%, 190px);
   display: flex; flex-direction: column; justify-content: center; gap: 6px;
