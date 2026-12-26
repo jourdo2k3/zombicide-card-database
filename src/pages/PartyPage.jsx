@@ -265,7 +265,6 @@ export default function PartyPage({ partyId, setup, code }) {
             {members.map(({ board, index, layout, name }) => (
               <li key={index}>
                 <input
-                  className="survivor-name"
                   aria-label={`Name of Survivor ${index + 1}`} placeholder={`Survivor ${index + 1}`}
                   value={board.survivor}
                   onChange={(event) => updateMember(index, { ...board, survivor: event.target.value })}
