@@ -41,7 +41,7 @@ card-images/2nd Edition/Core Box/Epic/Ma's Shotgun.png
 
 Cards are drawn at the size ratio of the real ones, 41 × 63 mm. Crop images to the card's edge, at least 600 × 922 pixels if you can. An image with other proportions is shown whole, with a gap at the sides or top.
 
-Capitals, accents and punctuation don't have to match the CSV. Run `npm run check-images` to find mistakes.
+Capitals, accents and punctuation don't have to match the CSV. Leave off a dot at the start of a name: the image for `.38` is `38.png`. Run `npm run check-images` to find mistakes.
 
 A card printed in several decks or expansions needs only one image. A card without its own image borrows one from a card with the same game, name, stats and text. If a printing looks different, add its own image and that one is used. Cards with no image to use show as text.
 

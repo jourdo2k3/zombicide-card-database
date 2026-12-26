@@ -15,7 +15,13 @@ const files = readdirSync(join(root, 'card-images'), { recursive: true })
   .filter((file) => /\.(png|jpe?g|webp)$/i.test(file))
 const found = new Map()
 const unmatched = []
+const hidden = []
 for (const file of files) {
+  // The build skips names that start with a dot, so these would not show.
+  if (file.split('/').pop().startsWith('.')) {
+    hidden.push(file)
+    continue
+  }
   const id = cardIdFromImagePath(file)
   if (ids.has(id)) found.set(id, file)
   else unmatched.push(file)
@@ -27,6 +33,10 @@ console.log(`${assigned.size - found.size} more borrow one from an identical car
 if (unmatched.length > 0) {
   console.log(`\nImages that match no card (${unmatched.length}). Check the folders and the name:`)
   for (const file of unmatched) console.log(`  ${file}`)
+}
+if (hidden.length > 0) {
+  console.log(`\nImages whose name starts with a dot (${hidden.length}). Remove the dot:`)
+  for (const file of hidden) console.log(`  ${file}`)
 }
 const missing = cards.filter((card) => !assigned.has(card.id))
 if (files.length > 0 && missing.length > 0) {
