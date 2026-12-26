@@ -22,5 +22,11 @@ export const CARDS = cards.map((card) => ({
   image: images.get(card.id)?.image ?? null,
 }))
 export const CARD_GROUPS = groupPrintings(CARDS)
-export const CARDS_BY_ID = new Map(CARDS.map((card) => [card.id, card]))
+const CARDS_BY_ID = new Map(CARDS.map((card) => [card.id, card]))
 export const GAME_NAMES = uniqueValues(CARDS, (card) => card.game)
+
+// Stands in for a saved card that is no longer in the card list.
+const missingCard = {
+  name: 'Card not found', types: ['Not in the card list'], profiles: [], text: '', image: null,
+}
+export const findCard = (id) => CARDS_BY_ID.get(id) ?? missingCard

@@ -11,6 +11,9 @@ export const toBoardId = (value) =>
     .replace(/^-|-$/g, '')
 
 export const boardHash = (boardId) => `#/board/${boardId}`
+export const partyHash = (partyId) => `#/party/${partyId}`
+
+export const fullAddress = (hash) => `${window.location.href.split('#')[0]}${hash}`
 
 const safeDecode = (value) => {
   try {
@@ -23,8 +26,10 @@ const safeDecode = (value) => {
 export function parseHash(hash) {
   const [path, query = ''] = hash.replace(/^#/, '').split('?')
   const [page, param = ''] = path.split('/').filter(Boolean)
-  const boardId = toBoardId(safeDecode(param))
-  if (page === 'board' && boardId) return { page: 'board', boardId }
-  if (page === 'board' || page === 'boards') return { page: 'boards' }
+  const id = toBoardId(safeDecode(param))
+  const setup = new URLSearchParams(query).get('setup')
+  if (page === 'board' && id) return { page: 'board', boardId: id, setup }
+  if (page === 'party' && id) return { page: 'party', partyId: id, setup }
+  if (['board', 'party', 'boards'].includes(page)) return { page: 'boards' }
   return { page: 'cards', query: new URLSearchParams(query) }
 }

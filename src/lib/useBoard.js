@@ -1,55 +1,89 @@
 import { useCallback, useEffect, useState } from 'react'
 import { restoreBoard } from './board.js'
 import { GAME_NAMES } from './cardData.js'
+import { restoreParty } from './party.js'
+import { applySetup } from './setupLink.js'
 
 // The site's first name. Changing this would lose everyone's saved boards.
 const PREFIX = 'survivor-kit:board:'
+const PARTY_PREFIX = 'survivor-kit:party:'
 
-function read(boardId) {
+const toBoard = (saved) => restoreBoard(saved, GAME_NAMES)
+const toParty = (saved) => restoreParty(saved, GAME_NAMES)
+
+function read(key, restore) {
   try {
-    return restoreBoard(JSON.parse(localStorage.getItem(PREFIX + boardId)), GAME_NAMES)
+    return restore(JSON.parse(localStorage.getItem(key)))
   } catch {
-    return restoreBoard(null, GAME_NAMES)
+    return restore(null)
   }
 }
 
-export function useBoard(boardId) {
-  const [board, setBoard] = useState(() => read(boardId))
+function write(key, state) {
+  try {
+    localStorage.setItem(key, JSON.stringify(state))
+    return true
+  } catch {
+    return false
+  }
+}
+
+function useSaved(key, restore, setup) {
+  const [state, setState] = useState(() => applySetup(read(key, restore), setup, restore))
   const [saveFailed, setSaveFailed] = useState(false)
+
+  // Saves a setup that came from a link, so later changes build on it.
+  useEffect(() => {
+    if (state.linkedAt > read(key, restore).linkedAt) setSaveFailed(!write(key, state))
+  }, [key, restore, state])
 
   // Keeps two tabs of the same browser on the same board in step.
   useEffect(() => {
     const onStorage = (event) => {
-      if (event.key === PREFIX + boardId || event.key === null) setBoard(read(boardId))
+      if (event.key === key || event.key === null) setState(read(key, restore))
     }
     window.addEventListener('storage', onStorage)
     return () => window.removeEventListener('storage', onStorage)
-  }, [boardId])
+  }, [key, restore])
 
   const change = useCallback(
     (next) => {
-      setBoard(next)
-      try {
-        localStorage.setItem(PREFIX + boardId, JSON.stringify(next))
-        setSaveFailed(false)
-      } catch {
-        setSaveFailed(true)
-      }
+      setState(next)
+      setSaveFailed(!write(key, next))
     },
-    [boardId],
+    [key],
   )
 
+  return [state, change, saveFailed]
+}
+
+export function useBoard(boardId, setup) {
+  const [board, change, saveFailed] = useSaved(PREFIX + boardId, toBoard, setup)
   return { board, change, saveFailed }
 }
 
-export function savedBoards() {
+export function useParty(partyId, setup) {
+  const [party, change, saveFailed] = useSaved(PARTY_PREFIX + partyId, toParty, setup)
+  return { party, change, saveFailed }
+}
+
+function savedIds(prefix) {
   try {
     return Object.keys(localStorage)
-      .filter((key) => key.startsWith(PREFIX))
-      .map((key) => key.slice(PREFIX.length))
+      .filter((key) => key.startsWith(prefix))
+      .map((key) => key.slice(prefix.length))
       .sort()
-      .map((id) => ({ id, survivor: read(id).survivor }))
   } catch {
     return []
   }
 }
+
+export const savedBoards = () =>
+  savedIds(PREFIX).map((id) => ({ id, names: read(PREFIX + id, toBoard).survivor }))
+
+export const savedParties = () =>
+  savedIds(PARTY_PREFIX).map((id) => {
+    const { members, size } = read(PARTY_PREFIX + id, toParty)
+    const names = members.slice(0, size).map((member) => member.survivor).filter(Boolean)
+    return { id, names: names.join(', ') }
+  })

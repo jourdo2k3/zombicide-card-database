@@ -1,57 +1,83 @@
 import { useState } from 'react'
-import { boardHash, toBoardId } from '../lib/routes.js'
-import { savedBoards } from '../lib/useBoard.js'
+import { boardHash, partyHash, toBoardId } from '../lib/routes.js'
+import { savedBoards, savedParties } from '../lib/useBoard.js'
+
+function OpenForm({ label, button, toHash }) {
+  const [name, setName] = useState('')
+  const id = toBoardId(name)
+  return (
+    <form
+      className="open-board"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (id) window.location.hash = toHash(id)
+      }}
+    >
+      <label className="field">
+        <span>{label}</span>
+        <input value={name} onChange={(event) => setName(event.target.value)} />
+      </label>
+      <button type="submit" className="button" disabled={!id}>{button}</button>
+    </form>
+  )
+}
+
+function SavedList({ title, items, toHash }) {
+  if (items.length === 0) return null
+  return (
+    <>
+      <h3>{title}</h3>
+      <ul className="board-list">
+        {items.map(({ id, names }) => (
+          <li key={id}><a href={toHash(id)}>{id}</a>{names && ` (${names})`}</li>
+        ))}
+      </ul>
+    </>
+  )
+}
 
 export default function BoardsPage() {
-  const [name, setName] = useState('')
+  const [parties] = useState(savedParties)
   const [boards] = useState(savedBoards)
-  const boardId = toBoardId(name)
-  const address = `${window.location.href.split('#')[0]}${boardHash(boardId || 'your-board')}`
-
-  const open = (event) => {
-    event.preventDefault()
-    if (boardId) window.location.hash = boardHash(boardId)
-  }
 
   return (
     <div className="boards">
       <h1>Player boards</h1>
       <p className="lead">
-        A player board shows one survivor's inventory on a see-through page, ready to lay over
-        your stream. Each board has its own address.
+        Boards show inventories on a see-through page, ready to lay over your stream.
       </p>
 
-      <form className="open-board" onSubmit={open}>
-        <label className="field">
-          <span>Board name</span>
-          <input value={name} onChange={(event) => setName(event.target.value)} />
-        </label>
-        <button type="submit" className="button" disabled={!boardId}>Open board</button>
-      </form>
-      <p className="address">{address}</p>
-
-      {boards.length > 0 && (
-        <section>
-          <h2>Boards saved in this browser</h2>
-          <ul className="board-list">
-            {boards.map(({ id, survivor }) => (
-              <li key={id}><a href={boardHash(id)}>{id}</a>{survivor && ` (${survivor})`}</li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <section>
+        <h2>Whole party</h2>
+        <p>Up to 6 Survivors on one page, so OBS needs only one source.</p>
+        <OpenForm label="Party name" button="Open party" toHash={partyHash} />
+        <SavedList title="Parties saved in this browser" items={parties} toHash={partyHash} />
+      </section>
 
       <section>
-        <h2>Add a board to OBS</h2>
+        <h2>One Survivor</h2>
+        <p>One Survivor on a page. Each one is a separate source in OBS.</p>
+        <OpenForm label="Board name" button="Open board" toHash={boardHash} />
+        <SavedList title="Boards saved in this browser" items={boards} toHash={boardHash} />
+      </section>
+
+      <section>
+        <h2>Add it to OBS</h2>
         <ol>
-          <li>Add a Browser source and paste the board's address as the URL.</li>
-          <li>Set the width to 1280 and the height to 600. Scale it in the scene as you like.</li>
-          <li>Right-click the source and choose Interact to fill the board.</li>
-          <li>Choose Hide controls. Click the board in Interact to bring them back.</li>
+          <li>Open a party or board here and set it up.</li>
+          <li>Choose Copy OBS link. The link carries everything you set up.</li>
+          <li>
+            In OBS, add a Browser source and paste the link as the URL. Set the size to 1920 × 1080
+            for a party, or 1280 × 680 for one Survivor.
+          </li>
+          <li>
+            To make changes during the stream, right-click the source, choose Interact and click the
+            page to show the controls.
+          </li>
         </ol>
         <p>
-          OBS keeps its own saved boards. Changes made in a normal browser tab do not reach OBS,
-          so make live changes through Interact.
+          OBS keeps its own copy. Changes made here after you copy the link do not reach OBS until
+          you copy a new link and paste it in, and that replaces any changes made in OBS.
         </p>
       </section>
     </div>

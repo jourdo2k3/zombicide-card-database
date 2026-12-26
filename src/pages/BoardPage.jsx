@@ -1,45 +1,18 @@
 import { useState } from 'react'
-import CardFace from '../components/CardFace.jsx'
 import CardPicker from '../components/CardPicker.jsx'
+import CopyLink from '../components/CopyLink.jsx'
 import Select from '../components/Select.jsx'
+import Slot from '../components/Slot.jsx'
 import { getGame, hasHoard, slotIds } from '../data/games.js'
 import {
   addInPlay, clearLayout, currentLayout, emptySlot, moveCard, placeCard, removeInPlay,
 } from '../lib/board.js'
-import { CARDS, CARDS_BY_ID, GAME_NAMES } from '../lib/cardData.js'
+import { CARDS, findCard, GAME_NAMES } from '../lib/cardData.js'
+import { boardHash } from '../lib/routes.js'
 import { useBoard } from '../lib/useBoard.js'
 
-// Stands in for a saved card that is no longer in the card list.
-const missingCard = {
-  name: 'Card not found', types: ['Not in the card list'], profiles: [], text: '', image: null,
-}
-const findCard = (id) => CARDS_BY_ID.get(id) ?? missingCard
-
-function Slot({ label, cardId, editing, selected, moving, onClick, onReplace, onRemove }) {
-  const card = cardId && findCard(cardId)
-  const action = moving ? `Move to ${label}` : card ? `${card.name} in ${label}` : `Add a card to ${label}`
-  return (
-    <div className="slot" data-filled={Boolean(card)} data-selected={selected} data-target={moving}>
-      {card ? <CardFace card={card} /> : (
-        <span className="slot-empty">{editing ? (moving ? 'Move here' : 'Add card') : ''}</span>
-      )}
-      {editing && !selected && (
-        <button type="button" className="cover" aria-label={action} onClick={onClick} />
-      )}
-      {editing && selected && (
-        <div className="slot-actions">
-          <p>Click another slot to move this card.</p>
-          <button type="button" className="button" onClick={onReplace}>Replace</button>
-          <button type="button" className="button" onClick={onRemove}>Remove</button>
-          <button type="button" className="button button-quiet" onClick={onClick}>Cancel</button>
-        </div>
-      )}
-    </div>
-  )
-}
-
-export default function BoardPage({ boardId }) {
-  const { board, change, saveFailed } = useBoard(boardId)
+export default function BoardPage({ boardId, setup }) {
+  const { board, change, saveFailed } = useBoard(boardId, setup)
   const [selected, setSelected] = useState(null)
   // What the picker will fill: { slotId } or { inPlay: true }.
   const [picking, setPicking] = useState(null)
@@ -118,6 +91,7 @@ export default function BoardPage({ boardId }) {
           >
             {confirmingClear ? 'Remove every card?' : 'Clear board'}
           </button>
+          <CopyLink hash={boardHash(boardId)} state={board} onStamp={change} />
           <button
             type="button" className="button" title="Click the board to bring them back"
             onClick={() => setHidden(true)}
