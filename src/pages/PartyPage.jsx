@@ -1,10 +1,10 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import BoardFooter from '../components/BoardFooter.jsx'
 import CardPicker from '../components/CardPicker.jsx'
 import CopyLink from '../components/CopyLink.jsx'
 import Cross from '../components/Cross.jsx'
 import DraggedCard from '../components/DraggedCard.jsx'
 import Select from '../components/Select.jsx'
-import SiteMenu from '../components/SiteMenu.jsx'
 import Slot from '../components/Slot.jsx'
 import { FULL_INVENTORIES, getGame, hasHoard, slotIcon, slotIds } from '../data/games.js'
 import { addInPlay, countInPlay, currentLayout, emptySlot, placeCard, removeInPlay } from '../lib/board.js'
@@ -328,7 +328,7 @@ export default function PartyPage({ partyId, setup, code }) {
           )}
         </div>
       )}
-      {editing && !picking && <SiteMenu page="party" />}
+      {editing && !picking && <BoardFooter page="party" />}
 
       {dragging.drag && (
         <DraggedCard {...dragging} card={cardAt(fromSlotName(dragging.drag.from))} />

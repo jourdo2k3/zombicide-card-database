@@ -5,7 +5,7 @@ Zombie Card Database is an unofficial Zombicide companion site with two parts:
 - **Card Database**: search and filter the cards.
 - **Player Boards**: the whole party's inventories on a see-through page for use as an OBS browser source.
 
-Not affiliated with the publishers of Zombicide.
+Zombie Card Database is an unofficial, fan-made website. It is not affiliated with, endorsed, sponsored or approved by Asmodee, Guillotine Games or CMON. Zombicide and all related names, logos, characters, artwork and card text are trademarks and/or copyrighted works of their respective owners. Card images are used for non-commercial, informational purposes only.
 
 ## Run it
 

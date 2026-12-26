@@ -168,10 +168,13 @@ main h1 { font-size: 2.4rem; margin-bottom: 18px; }
 .board { display: flex; flex-direction: column; height: 100vh; }
 .board .strip { flex: 1 1 auto; min-height: 0; overflow: auto; scrollbar-width: none; }
 /* On board pages the menu is a bar along the bottom, below the controls. */
-:is(.board, .party) > .site-menu {
-  flex: none; padding: 4px 12px; border-top: 1px solid var(--line); background: var(--ground);
+.board-footer {
+  flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 32px;
+  padding: 4px 12px; border-top: 1px solid var(--line); background: var(--ground);
 }
-.party > .site-menu { margin: -8px; }
+/* Wide sources fit it beside the menu on two lines, so the bar stays as tall as the menu. */
+.board-footer .disclaimer { flex: 1 1 900px; color: var(--muted); font-size: 0.85rem; }
+.party > .board-footer { margin: -8px; }
 .show-controls { position: absolute; opacity: 0; pointer-events: none; }
 .show-controls:focus-visible { opacity: 1; z-index: 1; }
 .controls {
