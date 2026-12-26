@@ -139,7 +139,6 @@ export default function BoardPage({ boardId, setup }) {
           <label className="field">
             <span>Survivor</span>
             <input
-              className="survivor-name"
               value={board.survivor}
               onChange={(event) => change({ ...board, survivor: event.target.value })}
             />
