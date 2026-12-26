@@ -1,0 +1,37 @@
+import { useEffect } from 'react'
+import { parseHash } from './lib/routes.js'
+import { useHash } from './lib/useHash.js'
+import BoardPage from './pages/BoardPage.jsx'
+import BoardsPage from './pages/BoardsPage.jsx'
+import CardsPage from './pages/CardsPage.jsx'
+
+export default function App() {
+  const route = parseHash(useHash())
+
+  // The board page is see-through so OBS can lay it over the game.
+  useEffect(() => {
+    document.documentElement.dataset.page = route.page
+    document.title =
+      route.page === 'board' ? `${route.boardId} board | Survivor Kit` : 'Survivor Kit'
+  }, [route.page, route.boardId])
+
+  if (route.page === 'board') return <BoardPage key={route.boardId} boardId={route.boardId} />
+
+  return (
+    <div className="site">
+      <header className="site-header">
+        <a className="site-name" href="#/">Survivor Kit</a>
+        <nav aria-label="Main">
+          <a href="#/" aria-current={route.page === 'cards' ? 'page' : undefined}>Cards</a>
+          <a href="#/boards" aria-current={route.page === 'boards' ? 'page' : undefined}>
+            Player boards
+          </a>
+        </nav>
+      </header>
+      <main>{route.page === 'boards' ? <BoardsPage /> : <CardsPage query={route.query} />}</main>
+      <footer className="site-footer">
+        Unofficial fan project, not affiliated with the publishers of Zombicide.
+      </footer>
+    </div>
+  )
+}

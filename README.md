@@ -1,1 +1,65 @@
 # zombicide-card-database
+
+Survivor Kit is an unofficial Zombicide companion site with two parts:
+
+- **Cards**: search and filter the equipment cards.
+- **Player boards**: one survivor's inventory on a see-through page, for use as an OBS browser source.
+
+Not affiliated with the publishers of Zombicide.
+
+## Run it
+
+Needs [Node.js](https://nodejs.org) 22.12 or newer.
+
+```
+npm install
+npm run dev
+```
+
+Open the address it prints. Other commands:
+
+| Command | What it does |
+| --- | --- |
+| `npm test` | Checks the card list, board logic and addresses |
+| `npm run build` | Builds the site into `dist/` |
+| `npm run check-images` | Lists cards without an image, and images that match no card |
+
+## Change the cards
+
+Edit or replace `src/data/cards.csv`, keeping the column names. Nothing else needs converting.
+
+A card with two ways to attack is two rows with the same game, expansion, deck and name. The site shows them as one card.
+
+## Add card images
+
+Put images (PNG, JPG or WebP) in `card-images/`, in this layout:
+
+```
+card-images/{Zombicide Edition}/{Expansion}/{Deck}/{Card Name}.png
+card-images/2nd Edition/Core Box/Epic/Ma's Shotgun.png
+```
+
+Capitals, accents and punctuation don't have to match the CSV. A card with an image shows the image, and the rest show as text. Run `npm run check-images` to find mistakes.
+
+## Change the inventory slots
+
+`src/data/games.js` sets the slots for each game. **The current slot counts are placeholders, not official rules.** Check them against the rulebooks.
+
+## Use a board in OBS
+
+1. On the Player boards page, name a board and copy its address, which ends in `#/board/your-name`.
+2. In OBS, add a Browser source with that address, 1280 wide and 600 high. A tall, narrow source also works.
+3. Right-click the source, choose **Interact**, and fill the board.
+4. Choose **Hide controls**. Click anywhere on the board in Interact to bring them back.
+
+To move a card, click it and then click another slot. If that slot is full, the two cards swap.
+
+Boards are saved in the browser that shows them. OBS has its own storage, so edits in a normal browser tab don't reach OBS.
+
+## Put it on GitHub Pages
+
+1. Push this folder to a GitHub repository, on a branch called `main`.
+2. In the repository, open Settings > Pages and set Source to **GitHub Actions**.
+3. Run the "Deploy to GitHub Pages" workflow from the Actions tab, or push again.
+
+The site works under any repository name. Page addresses sit after a `#`, so direct links and refreshes work without extra setup.
