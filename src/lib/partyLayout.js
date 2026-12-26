@@ -52,7 +52,7 @@ export function fitParty({ width, height, count, inventories }) {
 // The area to keep when cropping an OBS source to one Survivor, for each of
 // them, in whole pixels. All are the same size. They reach a little past the
 // boards, into space that is always empty, so the lines drawn around them
-// cover nothing and a crop to these numbers leaves the lines out.
+// cover nothing and a crop just inside them leaves them out.
 const CROP_MARGIN = 3
 export function cropAreas({ columns, cardWidth, count, memberWidth, memberHeight }, edge) {
   const gap = SIZES.memberGap * cardWidth

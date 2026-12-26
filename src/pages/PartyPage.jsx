@@ -62,7 +62,7 @@ export default function PartyPage({ partyId, setup, code }) {
       board,
       index,
       layout,
-      name: board.survivor || `Survivor ${index + 1}`,
+      name: board.survivor.toUpperCase() || `Survivor ${index + 1}`,
       groups: game.groups.map((group) => ({
         ...group, ids: slotIds(group, { hoard: board.hoard, filled: layout.slots }),
       })),
@@ -75,7 +75,6 @@ export default function PartyPage({ partyId, setup, code }) {
     count: party.size,
     inventories: FULL_INVENTORIES,
   })
-  const belowBoards = Math.floor(pageSize.height - fit.height - 2 * EDGE)
 
   const areas = party.cropLines ? cropAreas(fit, EDGE) : []
 
@@ -171,7 +170,7 @@ export default function PartyPage({ partyId, setup, code }) {
           return (
             <article key={index} className="party-member" aria-label={name}>
               {board.survivor && (
-                <h2 className="party-name" style={{ '--length': board.survivor.length }}>
+                <h2 className="party-name survivor-name" style={{ '--length': board.survivor.length }}>
                   <span>{board.survivor}</span>
                 </h2>
               )}
@@ -266,6 +265,7 @@ export default function PartyPage({ partyId, setup, code }) {
             {members.map(({ board, index, layout, name }) => (
               <li key={index}>
                 <input
+                  className="survivor-name"
                   aria-label={`Name of Survivor ${index + 1}`} placeholder={`Survivor ${index + 1}`}
                   value={board.survivor}
                   onChange={(event) => updateMember(index, { ...board, survivor: event.target.value })}
@@ -301,23 +301,12 @@ export default function PartyPage({ partyId, setup, code }) {
                     </button>
                   )
                 })}
-                {areas[index] && (
-                  <p className="crop-numbers">
-                    Crop to this board: left {areas[index].left}, top {areas[index].top},
-                    right {pageSize.width - areas[index].left - areas[index].width},
-                    bottom {pageSize.height - areas[index].top - areas[index].height}
-                  </p>
-                )}
               </li>
             ))}
           </ul>
 
-          <p className="party-crop">
-            To keep everything below the boards off your stream, crop {belowBoards} pixels off the
-            bottom of an OBS source that is {pageSize.width} × {pageSize.height}.
-          </p>
           {tooLongForChat && (
-            <p className="party-crop warning" role="status">
+            <p className="party-warning" role="status">
               The OBS link is too long to paste in Twitch chat. Shorter names make it shorter. It
               still works if you paste it into OBS yourself.
             </p>

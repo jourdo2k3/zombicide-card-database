@@ -29,7 +29,7 @@ function SavedList({ title, items, toHash }) {
       <h3>{title}</h3>
       <ul className="board-list">
         {items.map(({ id, names }) => (
-          <li key={id}><a href={toHash(id)}>{id}</a>{names && ` (${names})`}</li>
+          <li key={id}><a href={toHash(id)}>{id}</a>{names && ` (${names.toUpperCase()})`}</li>
         ))}
       </ul>
     </>
@@ -76,7 +76,7 @@ export default function BoardsPage() {
           </li>
           <li>
             On a party page, the controls and card list open below the boards. Crop that part of the
-            source in your scene to keep it off the stream. The page tells you how many pixels.
+            source in your scene to keep it off the stream.
           </li>
         </ol>
         <p>

@@ -142,6 +142,9 @@ main h1 { font-size: 2.4rem; margin-bottom: 18px; }
 
 /* The strip fills the width of the source, so text grows with it. */
 .strip { --gap: 0.8em; --group-gap: 1.6em; font-size: clamp(9px, 1.22vw, 40px); padding: 0.8em; }
+/* Names show in capitals but are kept as typed. */
+.survivor-name { text-transform: uppercase; }
+.survivor-name::placeholder { text-transform: none; }
 .nameplate, .in-play h2 {
   width: fit-content; padding: 0.15em 0.6em; border-radius: 0.2em; background: var(--ground);
 }
@@ -210,11 +213,9 @@ main h1 { font-size: 2.4rem; margin-bottom: 18px; }
   flex: 0 1 200px; min-width: 90px; min-height: 40px; padding: 6px 10px;
   background: var(--raised); border: 1px solid var(--line); border-radius: 4px;
 }
-.party-crop { padding: 4px 12px 10px; color: var(--muted); font-size: 0.9rem; }
-/* Drawn just outside the area to keep, so a crop to that area leaves the line out. */
+/* Drawn just outside the area to keep, so a crop inside the line leaves it out. */
 .crop-line { position: absolute; outline: 2px solid #00ff40; pointer-events: none; }
-.crop-numbers { flex-basis: 100%; color: var(--muted); font-size: 0.9rem; }
-.party-crop.warning { color: var(--hazard); }
+.party-warning { padding: 4px 12px 10px; color: var(--hazard); font-size: 0.9rem; }
 .party .slot[data-selected='true'] .cover { box-shadow: 0 0 0 3px var(--hazard); }
 .party-grid { display: grid; gap: var(--memberGap); font-size: calc(var(--card) * 0.1); }
 /* The name's column is there even without a name, so the cards stay where they are. */
