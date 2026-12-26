@@ -50,17 +50,10 @@ export const hasHoard = (game) => game.groups.some((group) => group.hoardSlots >
 export const slotIcon = (group, index) =>
   Array.isArray(group.icon) ? group.icon[index] : group.icon
 
-// Splits a game's groups into the rows used when they are stacked: Hands, with
-// anything that shares its id, then the rest.
-export const groupRows = (groups) => [
-  groups.filter((group) => group.id === groups[0].id),
-  groups.filter((group) => group.id !== groups[0].id),
-]
-
-// Every game's slot counts with Hoard on, in rows. Boards are always sized for
+// Every game's slot counts with Hoard on. Boards are always sized for
 // the largest of these, so cards keep their size whatever the game or skills.
 export const FULL_INVENTORIES = Object.values(GAMES).map(({ groups }) =>
-  groupRows(groups).map((row) => row.map((group) => group.slots + (group.hoardSlots ?? 0))))
+  groups.map((group) => group.slots + (group.hoardSlots ?? 0)))
 
 // The slots to show for a group. With Hoard off, an extra slot that still holds
 // a card stays until it is emptied, so switching Hoard off never hides a card.

@@ -15,8 +15,7 @@ import { useCardDrag } from '../lib/useCardDrag.js'
 
 // The card width that fits the fullest inventory of every game in one row, so
 // switching Hoard or the game never resizes the cards.
-const CARD_WIDTH = `min(${FULL_INVENTORIES.map((rows) => {
-  const counts = rows.flat()
+const CARD_WIDTH = `min(${FULL_INVENTORIES.map((counts) => {
   const slots = counts.reduce((total, count) => total + count, 0)
   return `(100% - ${slots - counts.length} * var(--gap) - ${counts.length - 1} * var(--group-gap)) / ${slots}`
 }).join(', ')})`

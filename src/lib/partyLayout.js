@@ -14,39 +14,35 @@ export const SIZES = {
   strip: 0.2, // wounds or inventions
 }
 
-// Stacked rows cover far more of the stream, so they have to earn this much
-// more card width.
-const STACKING_GAIN = 1.1
-
 const sum = (values) => values.reduce((total, value) => total + value, 0)
 
 const rowWidth = (counts) =>
   sum(counts) + sum(counts.map((count) => (count - 1) * SIZES.gap))
   + (counts.length - 1) * SIZES.groupGap
 
-// inventories: the fullest inventory of each game, as rows of slot counts such
-// as [[2], [5]] for Hands above Backpack.
+// inventories: the fullest inventory of each game, as slot counts such as [2, 5]
+// for Hands and Backpack. A Survivor's cards always stay in one row.
 export function fitParty({ width, height, count, inventories }) {
+  const memberWidth = SIZES.name + SIZES.gap + Math.max(...inventories.map(rowWidth))
+  const memberHeight = CARD_HEIGHT + SIZES.gap + SIZES.strip
+
+  // On a wide page Survivors sit side by side, even when stacking two of them
+  // would allow larger cards, so two take up the same row as in a larger party.
+  const fewest = count > 1 && width > height ? 2 : 1
   let best = null
-  for (const stacked of [false, true]) {
-    const rows = inventories.flatMap((inventory) => (stacked ? inventory : [inventory.flat()]))
-    const cardRows = stacked ? 2 : 1
-    const memberWidth = SIZES.name + SIZES.gap + Math.max(...rows.map(rowWidth))
-    const memberHeight = cardRows * CARD_HEIGHT
-      + (cardRows - 1) * SIZES.gap + SIZES.gap + SIZES.strip
-    for (let columns = 1; columns <= count; columns += 1) {
-      const lines = Math.ceil(count / columns)
-      const cardWidth = Math.floor(10 * Math.min(
-        width / (columns * memberWidth + (columns - 1) * SIZES.memberGap),
-        height / (lines * memberHeight + (lines - 1) * SIZES.memberGap),
-      )) / 10
-      const score = cardWidth / (stacked ? STACKING_GAIN : 1)
-      if (!best || score > best.score) {
-        best = {
-          score, columns, stacked, cardWidth,
-          memberWidth: memberWidth * cardWidth, memberHeight: memberHeight * cardWidth,
-          height: (lines * memberHeight + (lines - 1) * SIZES.memberGap) * cardWidth,
-        }
+  for (let columns = fewest; columns <= count; columns += 1) {
+    const lines = Math.ceil(count / columns)
+    const boardsHeight = lines * memberHeight + (lines - 1) * SIZES.memberGap
+    const cardWidth = Math.floor(10 * Math.min(
+      width / (columns * memberWidth + (columns - 1) * SIZES.memberGap),
+      height / boardsHeight,
+    )) / 10
+    if (!best || cardWidth > best.cardWidth) {
+      best = {
+        columns, cardWidth,
+        memberWidth: memberWidth * cardWidth,
+        memberHeight: memberHeight * cardWidth,
+        height: boardsHeight * cardWidth,
       }
     }
   }
