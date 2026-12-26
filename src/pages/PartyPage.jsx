@@ -8,7 +8,7 @@ import { FULL_INVENTORIES, getGame, hasHoard, slotIcon, slotIds } from '../data/
 import { addInPlay, currentLayout, emptySlot, placeCard, removeInPlay } from '../lib/board.js'
 import { CARDS, findCard, GAME_NAMES } from '../lib/cardData.js'
 import { clearParty, MAX_SURVIVORS, moveInParty, setGame, setMember } from '../lib/party.js'
-import { fitParty, SIZES } from '../lib/partyLayout.js'
+import { cropAreas, fitParty, SIZES } from '../lib/partyLayout.js'
 import { encodeParty, MAX_CHAT_LINK } from '../lib/partyCode.js'
 import { fullAddress, partyHash } from '../lib/routes.js'
 import { useParty } from '../lib/useBoard.js'
@@ -76,6 +76,8 @@ export default function PartyPage({ partyId, setup, code }) {
     inventories: FULL_INVENTORIES,
   })
   const belowBoards = Math.floor(pageSize.height - fit.height - 2 * EDGE)
+
+  const areas = party.cropLines ? cropAreas(fit, EDGE) : []
 
   // Every copy is a new link, so OBS always loads it.
   const makeLink = () => fullAddress(`${partyHash(partyId)}?code=${encodeParty(party, getGame)}`)
@@ -186,6 +188,10 @@ export default function PartyPage({ partyId, setup, code }) {
         })}
       </div>
 
+      {areas.map((area, i) => (
+        <div key={i} className="crop-line" style={area} aria-hidden="true" />
+      ))}
+
       {editing && !picking && (
         <div className="party-panel">
           <div className="controls">
@@ -214,6 +220,13 @@ export default function PartyPage({ partyId, setup, code }) {
             >
               {confirmingClear ? "Remove everyone's cards?" : 'Clear all cards'}
             </button>
+            <label className="check">
+              <input
+                type="checkbox" checked={party.cropLines}
+                onChange={(event) => change({ ...party, cropLines: event.target.checked })}
+              />
+              Crop lines
+            </label>
             <CopyLink state={party} prepare={() => ({ link: makeLink(), state: party })} />
             <button
               type="button" className="button" title="Click the page to bring them back"
@@ -288,6 +301,13 @@ export default function PartyPage({ partyId, setup, code }) {
                     </button>
                   )
                 })}
+                {areas[index] && (
+                  <p className="crop-numbers">
+                    Crop to this board: left {areas[index].left}, top {areas[index].top},
+                    right {pageSize.width - areas[index].left - areas[index].width},
+                    bottom {pageSize.height - areas[index].top - areas[index].height}
+                  </p>
+                )}
               </li>
             ))}
           </ul>

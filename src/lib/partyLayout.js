@@ -39,7 +39,7 @@ export function fitParty({ width, height, count, inventories }) {
     )) / 10
     if (!best || cardWidth > best.cardWidth) {
       best = {
-        columns, cardWidth,
+        columns, cardWidth, count,
         memberWidth: memberWidth * cardWidth,
         memberHeight: memberHeight * cardWidth,
         height: boardsHeight * cardWidth,
@@ -47,4 +47,22 @@ export function fitParty({ width, height, count, inventories }) {
     }
   }
   return best
+}
+
+// The area to keep when cropping an OBS source to one Survivor, for each of
+// them, in whole pixels. All are the same size. They reach a little past the
+// boards, into space that is always empty, so the lines drawn around them
+// cover nothing and a crop to these numbers leaves the lines out.
+const CROP_MARGIN = 3
+export function cropAreas({ columns, cardWidth, count, memberWidth, memberHeight }, edge) {
+  const gap = SIZES.memberGap * cardWidth
+  // One more pixel makes up for rounding the position down.
+  const width = Math.ceil(memberWidth) + 2 * CROP_MARGIN + 1
+  const height = Math.ceil(memberHeight) + 2 * CROP_MARGIN + 1
+  return Array.from({ length: count }, (_, i) => ({
+    left: Math.floor(edge + (i % columns) * (memberWidth + gap)) - CROP_MARGIN,
+    top: Math.floor(edge + Math.floor(i / columns) * (memberHeight + gap)) - CROP_MARGIN,
+    width,
+    height,
+  }))
 }

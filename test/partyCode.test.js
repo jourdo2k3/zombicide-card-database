@@ -113,3 +113,20 @@ test('a code keeps what it does not carry, and works after cards are added', () 
   assert.match(slots(partly, 0)['hand-1'], /^unknown\//)
   assert.equal(slots(partly, 0)['hand-2'], slots(incoming, 0)['hand-2'])
 })
+
+test('crop lines are on until switched off, and a code carries the choice', () => {
+  const party = fullParty(gameNames[0])
+  assert.equal(party.cropLines, true)
+  assert.equal(loadCode({ ...party, cropLines: false }, codeOf(party), data).cropLines, true)
+  const off = loadCode(party, codeOf({ ...party, cropLines: false }), data)
+  assert.deepEqual([off.cropLines, off.size], [false, 6])
+  assert.equal(restore(JSON.parse(JSON.stringify(off))).cropLines, false)
+})
+
+test('a code copied before crop lines existed still loads', () => {
+  // Made by the version 1 encoder: 2 Survivors, the first named Ned.
+  const old = 'scCdAQECZacdAgACA05lZABet4wAAAAA'
+  const loaded = loadCode(restore(null), old, data)
+  assert.deepEqual([loaded.size, loaded.cropLines, loaded.members[0].survivor], [2, true, 'Ned'])
+  assert.deepEqual(slots(loaded, 0), { 'hand-1': '2nd-edition/core-box/epic/mas-shotgun' })
+})

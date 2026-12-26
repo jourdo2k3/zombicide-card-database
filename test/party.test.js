@@ -4,7 +4,7 @@ import { toBase64Url } from '../src/lib/base64url.js'
 import { currentLayout, placeCard, restoreBoard } from '../src/lib/board.js'
 import { FULL_INVENTORIES } from '../src/data/games.js'
 import { moveInParty, restoreParty, setGame, setMember } from '../src/lib/party.js'
-import { fitParty } from '../src/lib/partyLayout.js'
+import { cropAreas, fitParty } from '../src/lib/partyLayout.js'
 import { applySetup, encodeSetup, stampLink } from '../src/lib/setupLink.js'
 
 const GAMES = ['A', 'B']
@@ -81,6 +81,38 @@ test('every party size has room for the fullest inventory in any game', () => {
       assert.ok(memberWidth >= cardWidth * 7)
       assert.ok(columns * memberWidth <= width)
       assert.ok(Math.ceil(count / columns) * memberHeight <= height)
+    }
+  }
+})
+
+test('crop areas are whole pixels, all the same size, and hold their board without touching', () => {
+  const EDGE = 8
+  const LINE = 2
+  for (let count = 1; count <= 6; count += 1) {
+    for (const page of [{}, { width: 1264, height: 420 }, { width: 484, height: 700 }]) {
+      const { width, height } = { width: 1904, height: 704, ...page }
+      const layout = fit(count, page)
+      const areas = cropAreas(layout, EDGE)
+      assert.equal(areas.length, count)
+      areas.forEach((area, i) => {
+        assert.ok(Object.values(area).every(Number.isInteger))
+        assert.deepEqual([area.width, area.height], [areas[0].width, areas[0].height])
+        const step = layout.cardWidth * 0.3
+        const left = EDGE + (i % layout.columns) * (layout.memberWidth + step)
+        const top = EDGE + Math.floor(i / layout.columns) * (layout.memberHeight + step)
+        assert.ok(area.left <= left && area.left + area.width >= left + layout.memberWidth)
+        assert.ok(area.top <= top && area.top + area.height >= top + layout.memberHeight)
+        // The lines stay on the page and clear of the controls below.
+        assert.ok(area.left >= LINE && area.top >= LINE)
+        assert.ok(area.left + area.width + LINE <= width + 2 * EDGE)
+        assert.ok(area.top + area.height + LINE <= EDGE + layout.height + EDGE)
+        for (const other of areas.slice(i + 1)) {
+          assert.ok(
+            area.left + area.width + 2 * LINE <= other.left
+            || area.top + area.height + 2 * LINE <= other.top,
+          )
+        }
+      })
     }
   }
 })

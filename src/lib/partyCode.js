@@ -7,10 +7,10 @@ import { currentLayout } from './board.js'
 //
 // The bytes, before they become text:
 //   3  checksum of everything after it
-//   1  format version
+//   1  format version; codes from version 1 always have crop lines on
 //   2  random, so every copy is a different code
 //   3  game
-//   1  number of Survivors, then for each one:
+//   1  number of Survivors, plus 128 if crop lines are off, then for each one:
 //      2  Hoard in the lowest bit, then one bit for each slot that holds a card (up to 15)
 //      1  length of the name, then the name
 //      1  number of cards in play
@@ -21,7 +21,8 @@ import { currentLayout } from './board.js'
 
 // Twitch allows 500 characters in a message; this leaves room for "!party ".
 export const MAX_CHAT_LINK = 493
-const VERSION = 1
+const VERSION = 2
+const LINES_OFF = 128
 // Far more than the page can show, and always under 255 bytes.
 const MAX_NAME = 80
 const MAX_IN_PLAY = 255
@@ -43,7 +44,7 @@ const allSlots = (game) => game.groups.flatMap((group) => slotIds(group, { hoard
 
 export function encodeParty(party, getGame, random = crypto.getRandomValues(new Uint8Array(2))) {
   const slots = allSlots(getGame(party.game))
-  const body = [VERSION, ...random, ...hash(encoder.encode(party.game)), party.size]
+  const body = [VERSION, ...random, ...hash(encoder.encode(party.game)), party.size | (party.cropLines ? 0 : LINES_OFF)]
   for (const board of party.members.slice(0, party.size)) {
     const layout = currentLayout(board)
     const filled = slots.filter((id) => layout.slots[id])
@@ -61,7 +62,7 @@ export function encodeParty(party, getGame, random = crypto.getRandomValues(new 
 // Drops anything after the code, because some chat apps add hidden characters.
 export const cleanCode = (value) => (value ?? '').match(/^[\w-]*/)[0]
 
-// Returns { game, size, members }, or null for a missing or damaged code.
+// Returns { game, size, cropLines, members }, or null for a missing or damaged code.
 export function decodeCode(code, { getGame, gameNames, cardIds }) {
   let bytes
   try {
@@ -70,7 +71,7 @@ export function decodeCode(code, { getGame, gameNames, cardIds }) {
     return null
   }
   const body = bytes.slice(3)
-  if (body[0] !== VERSION || hash(body).some((byte, i) => byte !== bytes[i])) return null
+  if (![1, VERSION].includes(body[0]) || hash(body).some((byte, i) => byte !== bytes[i])) return null
 
   // The checksum matched, so the lengths inside can be trusted.
   let at = 3
@@ -86,7 +87,8 @@ export function decodeCode(code, { getGame, gameNames, cardIds }) {
   }
 
   const slots = allSlots(getGame(game))
-  const [size] = take(1)
+  const [sizeAndLines] = take(1)
+  const size = sizeAndLines & ~LINES_OFF
   const members = Array.from({ length: size }, () => {
     const [high, low, nameLength] = take(3)
     const flags = (high << 8) | low
@@ -102,7 +104,7 @@ export function decodeCode(code, { getGame, gameNames, cardIds }) {
       },
     }
   })
-  return { game, size, members }
+  return { game, size, cropLines: (sizeAndLines & LINES_OFF) === 0, members }
 }
 
 // Replaces what the party shows with what a code holds. The other game's cards
@@ -111,9 +113,9 @@ export function decodeCode(code, { getGame, gameNames, cardIds }) {
 export function loadCode(party, code, data) {
   const loaded = decodeCode(code, data)
   if (!loaded) return null
-  const { game, size } = loaded
+  const { game, size, cropLines } = loaded
   return {
-    ...party, game, size, code,
+    ...party, game, size, cropLines, code,
     members: party.members.map((board, i) => {
       const member = loaded.members[i]
       if (!member) return { ...board, game }
