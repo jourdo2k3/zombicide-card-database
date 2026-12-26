@@ -2,9 +2,6 @@ import { useState } from 'react'
 import { isStarter, printingLabel } from '../lib/cards.js'
 import CardFace from './CardFace.jsx'
 
-const copies = ({ deck, quantity }) =>
-  `${deck} deck: ${quantity} ${quantity === 1 ? 'copy' : 'copies'}`
-
 function Tags({ label, printings, all, shown, onPreview, onChoose }) {
   if (printings.length === 0) return null
   return (
@@ -13,7 +10,7 @@ function Tags({ label, printings, all, shown, onPreview, onChoose }) {
       {printings.map((printing) => (
         <button
           key={printing.id} type="button" className="tag" aria-pressed={printing.id === shown.id}
-          aria-label={`${printing.expansion}, ${copies(printing)}`}
+          aria-label={`${printing.expansion}, ${printing.deck}`}
           onMouseEnter={() => onPreview(printing)}
           onMouseLeave={() => onPreview(null)}
           onClick={() => onChoose(printing)}
@@ -26,7 +23,7 @@ function Tags({ label, printings, all, shown, onPreview, onChoose }) {
 }
 
 // One card with a tag for every deck it is in. Pointing at a tag shows that
-// printing and its number of copies; clicking keeps it.
+// printing; clicking keeps it.
 export default function CardTile({ group, onPick }) {
   const [chosen, setChosen] = useState(group.match)
   const [previewed, setPreviewed] = useState(null)
@@ -46,7 +43,6 @@ export default function CardTile({ group, onPick }) {
       </div>
       <Tags {...tagProps} printings={group.printings.filter((card) => !isStarter(card))} />
       <Tags {...tagProps} label="Starter" printings={group.printings.filter(isStarter)} />
-      <p className="copies">{shown.expansion}, {copies(shown)}</p>
     </div>
   )
 }
