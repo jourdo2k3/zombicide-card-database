@@ -142,11 +142,11 @@ main h1 { font-size: 2.4rem; margin-bottom: 18px; }
 
 /* The strip fills the width of the source, so text grows with it. */
 .strip { --gap: 0.8em; --group-gap: 1.6em; font-size: clamp(9px, 1.22vw, 40px); padding: 0.8em; }
-.nameplate, .group h2, .in-play h2 {
+.nameplate, .in-play h2 {
   width: fit-content; padding: 0.15em 0.6em; border-radius: 0.2em; background: var(--ground);
 }
 .nameplate { font-size: 2em; color: var(--hazard); margin-bottom: 0.3em; overflow-wrap: anywhere; }
-.group h2, .in-play h2 { font-size: 1.2em; font-weight: 600; margin-bottom: 0.35em; }
+.in-play h2 { font-size: 1.2em; font-weight: 600; margin-bottom: 0.35em; }
 .groups { display: flex; gap: var(--group-gap); }
 .group { flex: none; width: calc(var(--card) * var(--slots) + (var(--slots) - 1) * var(--gap)); min-width: 0; display: flex; flex-direction: column; }
 .slots { display: grid; grid-template-columns: repeat(var(--slots), minmax(0, 1fr)); gap: var(--gap); }
@@ -155,6 +155,16 @@ main h1 { font-size: 2.4rem; margin-bottom: 18px; }
   width: 100%; aspect-ratio: var(--card-ratio); display: grid; place-items: center; border: 0.15em dashed rgb(233 238 240 / 0.6); border-radius: 0.4em;
   background: rgb(29 34 36 / 0.55); font-weight: 600;
 }
+/* Halfway down the left side, which the printed cards leave to the art: the door
+   and dual wield symbols are above it, the stats below, the ammo on the right. */
+.slot-badge {
+  position: absolute; top: 50%; left: 4%; width: 18%; aspect-ratio: 1; padding: 2.2%;
+  translate: 0 -50%; border-radius: 0.3em; background: var(--ground); color: var(--text);
+  box-shadow: 0 0 0 1px rgb(233 238 240 / 0.45); pointer-events: none;
+}
+.slot-badge svg { display: block; width: 100%; height: 100%; }
+/* Keeps a text card's words clear of the icon. */
+.slot .card-body > * + *, .slot .card-text { padding-left: 20cqw; }
 .slot[data-target='true'] .cover { box-shadow: 0 0 0 3px var(--hazard); }
 /* Lets a finger drag a card instead of scrolling. */
 .slot[data-filled='true'] .cover { cursor: grab; touch-action: none; }
@@ -181,9 +191,9 @@ main h1 { font-size: 2.4rem; margin-bottom: 18px; }
 /* Tall, narrow sources: cards sit three across, and small groups share a row. */
 @media (max-aspect-ratio: 1/1) {
   .strip { --gap: 0.8em; --group-gap: 1.6em; font-size: clamp(11px, 2.7vw, 40px); }
-  .groups { flex-wrap: wrap; gap: 1em 0.8em; }
+  .groups { flex-wrap: wrap; gap: 1em var(--gap); }
   /* Rounded down a touch so three columns never spill onto a second row. */
-  .group { width: calc((100% - 1.6em - 1px) / 3 * var(--columns) + (var(--columns) - 1) * 0.8em); }
+  .group { width: calc((100% - 2 * var(--gap) - 1px) / 3 * var(--columns) + (var(--columns) - 1) * var(--gap)); }
   .slots { grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); }
 }
 
@@ -203,20 +213,29 @@ main h1 { font-size: 2.4rem; margin-bottom: 18px; }
 .party-crop { padding: 4px 12px 10px; color: var(--muted); font-size: 0.9rem; }
 .party .slot[data-selected='true'] .cover { box-shadow: 0 0 0 3px var(--hazard); }
 .party-grid { display: grid; gap: var(--memberGap); font-size: calc(var(--card) * 0.1); }
-.party-member { display: flex; flex-direction: column; min-width: 0; }
-.party-name { height: var(--name); display: flex; align-items: start; gap: 0.6em; }
-.party-name h2, .party-group h3 {
-  width: fit-content; max-width: 100%; border-radius: 0.2em; background: var(--ground);
+/* The name's column is there even without a name, so the cards stay where they are. */
+.party-member {
+  display: grid; grid-template-columns: var(--name) minmax(0, 1fr); grid-template-rows: max-content;
+  column-gap: var(--gap); align-content: start; min-width: 0;
+}
+/* As tall as the cards, reading from bottom to top. */
+.party-name {
+  grid-area: 1 / 1; contain: size; padding: 0.6em 0;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 0.4em; background: var(--ground); color: var(--hazard); font-size: 1em;
+  writing-mode: vertical-rl; rotate: 180deg;
+}
+/* A long name gets smaller, then is cut short, so it never changes the layout. */
+.party-name span {
+  max-height: 100%; font-size: clamp(1em, 28em / var(--length), 2em); line-height: 1;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.party-name h2 { padding: 0.08em 0.4em; font-size: 1.9em; color: var(--hazard); }
-.party-group h3 { height: 1.35em; padding: 0 0.5em; font-size: 1.05em; font-weight: 600; line-height: 1.35; margin-bottom: 0.17em; }
+.party-rows { grid-area: 1 / 2; }
 .party-row { display: flex; gap: var(--groupGap); }
 .party-row + .party-row { margin-top: var(--gap); }
 .party-slots { display: flex; gap: var(--gap); }
 .party-slots .slot { width: var(--card); }
-/* Taking no width of its own keeps a long list from widening the column. */
-.party-strip { width: 0; min-width: 100%; height: var(--strip); margin-top: var(--gap); display: flex; gap: 0.4em; }
+.party-strip { grid-area: 2 / 2; height: var(--strip); margin-top: var(--gap); display: flex; gap: 0.4em; }
 .party-strip li {
   min-width: 0; display: flex; align-items: center; gap: 0.4em; padding: 0 0.6em;
   border-radius: 0.25em; background: var(--tag); color: var(--tag-ink); font-size: 1.15em; font-weight: 600;

@@ -65,19 +65,19 @@ test('reloading a link keeps later changes, and only a newer link replaces them'
 })
 
 const fit = (count, page = {}) =>
-  fitParty({ width: 1904, height: 980, count, inventories: FULL_INVENTORIES, ...page })
+  fitParty({ width: 1904, height: 704, count, inventories: FULL_INVENTORIES, ...page })
 
 test('four Survivors sit two by two on a stream-sized page', () => {
   const four = fit(4)
   assert.deepEqual([four.columns, four.stacked], [2, false])
-  assert.ok(four.cardWidth > 120)
+  assert.ok(four.cardWidth > 110)
 })
 
 test('every party size has room for the fullest inventory in any game', () => {
   assert.deepEqual(FULL_INVENTORIES, [[[2], [5]], [[2, 1], [3]]])
   for (let count = 1; count <= 6; count += 1) {
     for (const page of [{}, { width: 1264, height: 620 }, { width: 484, height: 900 }]) {
-      const { width, height } = { width: 1904, height: 980, ...page }
+      const { width, height } = { width: 1904, height: 704, ...page }
       const { cardWidth, columns, memberWidth, memberHeight, stacked } = fit(count, page)
       assert.ok(memberWidth >= cardWidth * (stacked ? 5 : 7))
       assert.ok(columns * memberWidth <= width)

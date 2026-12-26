@@ -4,7 +4,7 @@ import CopyLink from '../components/CopyLink.jsx'
 import DraggedCard from '../components/DraggedCard.jsx'
 import Select from '../components/Select.jsx'
 import Slot from '../components/Slot.jsx'
-import { FULL_INVENTORIES, getGame, groupRows, hasHoard, slotIds } from '../data/games.js'
+import { FULL_INVENTORIES, getGame, groupRows, hasHoard, slotIcon, slotIds } from '../data/games.js'
 import { addInPlay, currentLayout, emptySlot, placeCard, removeInPlay } from '../lib/board.js'
 import { CARDS, findCard, GAME_NAMES } from '../lib/cardData.js'
 import { clearParty, MAX_SURVIVORS, moveInParty, setGame, setMember } from '../lib/party.js'
@@ -117,8 +117,7 @@ export default function PartyPage({ partyId, setup }) {
   }
 
   const renderGroup = (group, { board, index, layout, name }) => (
-    <section key={group.label} className="party-group">
-      <h3>{group.label}</h3>
+    <section key={group.label} aria-label={group.label}>
       <div className="party-slots">
         {group.ids.map((slotId, i) => (
           <Slot
@@ -126,6 +125,7 @@ export default function PartyPage({ partyId, setup }) {
             id={toSlotName(index, slotId)}
             dragging={dragging}
             label={`${name}'s ${group.label.toLowerCase()} slot${group.ids.length > 1 ? ` ${i + 1}` : ''}`}
+            icon={slotIcon(group, i)}
             cardId={layout.slots[slotId]}
             editing={editing}
             clean
@@ -164,10 +164,16 @@ export default function PartyPage({ partyId, setup }) {
           const rows = fit.stacked ? groupRows(groups) : [groups]
           return (
             <article key={index} className="party-member" aria-label={name}>
-              <div className="party-name">{board.survivor && <h2>{board.survivor}</h2>}</div>
-              {rows.map((row, i) => (
-                <div key={i} className="party-row">{row.map((group) => renderGroup(group, member))}</div>
-              ))}
+              {board.survivor && (
+                <h2 className="party-name" style={{ '--length': board.survivor.length }}>
+                  <span>{board.survivor}</span>
+                </h2>
+              )}
+              <div className="party-rows">
+                {rows.map((row, i) => (
+                  <div key={i} className="party-row">{row.map((group) => renderGroup(group, member))}</div>
+                ))}
+              </div>
               {layout.inPlay.length > 0 && (
                 <ul className="party-strip" aria-label={game.inPlay.label}>
                   {layout.inPlay.map((cardId, i) => (

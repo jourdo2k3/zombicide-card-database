@@ -2,6 +2,8 @@
 //
 // Each key must match the "Zombicide Edition" column in cards.csv.
 //   groups       rows of slots; each slot holds one card
+//   icon         shown on each of the group's slots, or a list with one icon
+//                for each slot; see SlotIcon.jsx
 //   firstSlot    number of the group's first slot, for a group that shares
 //                another group's id; 1 if left out
 //   hoardSlots   extra slots a group gains from the Hoard skill; leave it out
@@ -15,16 +17,16 @@
 export const GAMES = {
   '2nd Edition': {
     groups: [
-      { id: 'hand', label: 'Hands', slots: 2 },
-      { id: 'backpack', label: 'Backpack', slots: 3, hoardSlots: 2 },
+      { id: 'hand', label: 'Hands', icon: ['left-hand', 'right-hand'], slots: 2 },
+      { id: 'backpack', label: 'Backpack', icon: 'backpack', slots: 3, hoardSlots: 2 },
     ],
     inPlay: { label: 'Wounds', types: ['Wound'] },
   },
   'Undead or Alive': {
     groups: [
-      { id: 'hand', label: 'Hands', slots: 2 },
-      { id: 'hand', label: 'Favorite Weapon', slots: 1, firstSlot: 3 },
-      { id: 'backpack', label: 'Backpack', slots: 3 },
+      { id: 'hand', label: 'Hands', icon: ['left-hand', 'right-hand'], slots: 2 },
+      { id: 'hand', label: 'Favorite Weapon', icon: 'favorite', slots: 1, firstSlot: 3 },
+      { id: 'backpack', label: 'Backpack', icon: 'backpack', slots: 3 },
     ],
     inPlay: { label: 'Always equipped', types: ['Invention'] },
   },
@@ -33,8 +35,8 @@ export const GAMES = {
 // Used for any game in cards.csv that has no entry above.
 const FALLBACK = {
   groups: [
-    { id: 'hand', label: 'Hands', slots: 2 },
-    { id: 'backpack', label: 'Backpack', slots: 3 },
+    { id: 'hand', label: 'Hands', icon: ['left-hand', 'right-hand'], slots: 2 },
+    { id: 'backpack', label: 'Backpack', icon: 'backpack', slots: 3 },
   ],
   inPlay: { label: 'In play', types: ['Wound', 'Invention'] },
 }
@@ -44,6 +46,9 @@ export function getGame(name) {
 }
 
 export const hasHoard = (game) => game.groups.some((group) => group.hoardSlots > 0)
+
+export const slotIcon = (group, index) =>
+  Array.isArray(group.icon) ? group.icon[index] : group.icon
 
 // Splits a game's groups into the rows used when they are stacked: Hands, with
 // anything that shares its id, then the rest.
