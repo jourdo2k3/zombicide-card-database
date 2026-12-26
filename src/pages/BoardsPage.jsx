@@ -1,15 +1,39 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import Select from '../components/Select.jsx'
 import { SIZE_OPTIONS, USUAL_SURVIVORS } from '../lib/party.js'
 import { boardHash, partyHash, toBoardId } from '../lib/routes.js'
-import { savedList, startParty } from '../lib/useBoard.js'
+import { deleteSaved, savedList, startParty } from '../lib/useBoard.js'
 
-function SavedBoard({ item, latest }) {
+function SavedBoard({ item, latest, onDelete }) {
+  const [confirming, setConfirming] = useState(false)
+  const deleteButton = useRef(null)
   const toHash = item.kind === 'party' ? partyHash : boardHash
   const names = item.names.join(', ').toUpperCase()
+
+  if (confirming) {
+    const cancel = () => {
+      // Shows the X again first, so it can take the focus back.
+      flushSync(() => setConfirming(false))
+      deleteButton.current.focus()
+    }
+    return (
+      <li
+        className="saved-board saved-board-confirm" role="group" aria-label={`Delete ${item.id}`}
+        onKeyDown={(event) => event.key === 'Escape' && cancel()}
+      >
+        <p>
+          <strong>Delete {item.id}?</strong> Its Survivors and cards will be gone from this browser
+          for good. OBS keeps what it already shows.
+        </p>
+        <button type="button" className="button button-danger" onClick={onDelete}>Delete</button>
+        <button type="button" className="button button-quiet" autoFocus onClick={cancel}>Keep it</button>
+      </li>
+    )
+  }
   return (
-    <li>
-      <a className="saved-board" data-latest={latest} href={toHash(item.id)}>
+    <li className="saved-board" data-latest={latest}>
+      <a href={toHash(item.id)}>
         <strong>{item.id}</strong>
         <span>
           {item.kind === 'party' ? `Party of ${item.size}` : 'One Survivor'}
@@ -17,6 +41,12 @@ function SavedBoard({ item, latest }) {
         </span>
         {latest && <em>Last opened</em>}
       </a>
+      <button
+        type="button" ref={deleteButton} className="delete-board"
+        aria-label={`Delete ${item.id}`} title="Delete" onClick={() => setConfirming(true)}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" /></svg>
+      </button>
     </li>
   )
 }
@@ -55,7 +85,7 @@ function NewParty({ saved }) {
 }
 
 export default function BoardsPage() {
-  const [saved] = useState(savedList)
+  const [saved, setSaved] = useState(savedList)
 
   return (
     <div className="boards">
@@ -70,7 +100,13 @@ export default function BoardsPage() {
           <p>Boards save by themselves in this browser.</p>
           <ul className="saved-boards">
             {saved.map((item, i) => (
-              <SavedBoard key={item.key} item={item} latest={i === 0 && item.opened > 0} />
+              <SavedBoard
+                key={item.key} item={item} latest={i === 0 && item.opened > 0}
+                onDelete={() => {
+                  deleteSaved(item.key)
+                  setSaved(savedList())
+                }}
+              />
             ))}
           </ul>
         </section>
