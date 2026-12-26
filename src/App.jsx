@@ -26,7 +26,8 @@ export default function App() {
     return <BoardPage key={`${route.boardId} ${route.setup}`} boardId={route.boardId} setup={route.setup} />
   }
   if (route.page === 'party') {
-    return <PartyPage key={`${route.partyId} ${route.setup}`} partyId={route.partyId} setup={route.setup} />
+    const { partyId, setup, code } = route
+    return <PartyPage key={`${partyId} ${setup} ${code}`} partyId={partyId} setup={setup} code={code} />
   }
 
   return (

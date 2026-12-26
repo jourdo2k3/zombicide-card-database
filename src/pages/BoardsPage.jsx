@@ -80,6 +80,11 @@ export default function BoardsPage() {
           </li>
         </ol>
         <p>
+          A party's link also fits in a Twitch message, so a helper can paste it in chat for
+          Streamer.bot to set as the source's URL. Opening the last link from chat shows what it put
+          on stream.
+        </p>
+        <p>
           OBS keeps its own copy. Changes made here after you copy the link do not reach OBS until
           you copy a new link and paste it in, and that replaces any changes made in OBS.
         </p>

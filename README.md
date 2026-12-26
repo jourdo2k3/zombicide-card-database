@@ -70,7 +70,7 @@ There are two kinds of board, both opened from the Player boards page:
 1. Open a party or board in your browser and set it up.
 2. Choose **Copy OBS link**. The link carries the whole setup.
 3. In OBS, add a Browser source and paste the link as the URL. It opens with the controls hidden.
-4. To change it during a stream, right-click the source, choose **Interact** and click the page to show the controls. Choose **Hide controls** when done.
+4. To change it during a stream, copy a new link and use it as the source's URL, either by hand or [from Twitch chat](#update-a-party-from-twitch-chat). Or right-click the source, choose **Interact** and click the page to show the controls. Choose **Hide controls** when done.
 
 The controls and the card list open below the boards, never over them. To keep them off a party's stream, crop the bottom of the source in the scene. The controls say how many pixels to crop.
 
@@ -81,6 +81,24 @@ A party board keeps each Survivor's cards in one row, places Survivors side by s
 Boards are saved in the browser that shows them, and OBS has its own storage. Changes made in OBS survive a refresh or restart. Changes made in a normal browser after copying the link reach OBS only when you copy a new link and paste it in, and that replaces the changes made in OBS.
 
 A game added to `src/data/games.js` with more slots than the others makes the cards smaller on every board.
+
+### Update a party from Twitch chat
+
+A party's OBS link is short enough for a Twitch message, so a helper on another computer can update the stream with [Streamer.bot](https://streamer.bot):
+
+1. The helper opens the party in their own browser, arranges the cards and chooses **Copy OBS link**.
+2. They type `!party ` in chat, paste the link and send it.
+3. Streamer.bot sets the link as the OBS source's URL.
+
+To set it up, make a Streamer.bot command for `!party` that only people you trust can use, because it puts any link they send on your stream. Give its action one sub-action, **OBS Studio > Sources > Set Browser Source URL**, with your scene, your party source and `%rawInput%` as the URL.
+
+- Opening the last link from chat shows what it put on stream, so anyone can carry on from there. The controls are hidden at first: click the page.
+- A link replaces changes made in OBS with Interact. Copy the link again to send the same party twice, because OBS ignores a URL it already has.
+- OBS reloads the source for each new link, so the boards disappear for a moment.
+- A damaged link leaves the party as it was last saved in OBS, as long as the party's name in it is intact.
+- Six full Survivors fit. The controls warn you if long names make a link too long for chat.
+
+One Survivor's board has a longer link that may not fit in a message.
 
 ## Put it on GitHub Pages
 

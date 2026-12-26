@@ -1,4 +1,5 @@
 import csvText from '../data/cards.csv?raw'
+import { getGame } from '../data/games.js'
 import { cardIdFromImagePath } from './cardId.js'
 import { assignImages } from './cardImages.js'
 import { groupPrintings, readCards, uniqueValues } from './cards.js'
@@ -24,6 +25,9 @@ export const CARDS = cards.map((card) => ({
 export const CARD_GROUPS = groupPrintings(CARDS)
 const CARDS_BY_ID = new Map(CARDS.map((card) => [card.id, card]))
 export const GAME_NAMES = uniqueValues(CARDS, (card) => card.game)
+
+// What partyCode.js needs to read a code.
+export const PARTY_CODE_DATA = { getGame, gameNames: GAME_NAMES, cardIds: CARDS.map((card) => card.id) }
 
 // Stands in for a saved card that is no longer in the card list.
 const missingCard = {

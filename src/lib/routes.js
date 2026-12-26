@@ -1,3 +1,5 @@
+import { cleanCode } from './partyCode.js'
+
 // Addresses look like  https://example.github.io/site/#/board/matt
 //
 // Everything after the # stays in the browser and is never sent to the server,
@@ -27,9 +29,10 @@ export function parseHash(hash) {
   const [path, query = ''] = hash.replace(/^#/, '').split('?')
   const [page, param = ''] = path.split('/').filter(Boolean)
   const id = toBoardId(safeDecode(param))
-  const setup = new URLSearchParams(query).get('setup')
+  const params = new URLSearchParams(query)
+  const setup = params.get('setup')
   if (page === 'board' && id) return { page: 'board', boardId: id, setup }
-  if (page === 'party' && id) return { page: 'party', partyId: id, setup }
+  if (page === 'party' && id) return { page: 'party', partyId: id, setup, code: cleanCode(params.get('code')) }
   if (['board', 'party', 'boards'].includes(page)) return { page: 'boards' }
   return { page: 'cards', query: new URLSearchParams(query) }
 }

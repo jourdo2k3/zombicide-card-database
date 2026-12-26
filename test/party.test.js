@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { toBase64Url } from '../src/lib/base64url.js'
 import { currentLayout, placeCard, restoreBoard } from '../src/lib/board.js'
 import { FULL_INVENTORIES } from '../src/data/games.js'
 import { moveInParty, restoreParty, setGame, setMember } from '../src/lib/party.js'
@@ -38,27 +39,22 @@ test('the game applies to everyone and keeps the other game', () => {
   assert.deepEqual(slots(setGame(party, 'A'), 1), { 'hand-1': 'axe' })
 })
 
-test('a link carries the setup to a browser with nothing saved', () => {
-  const named = setMember(restore(null), 0, { ...restore(null).members[0], survivor: 'Zoë 🧟', hoard: true })
-  const party = stampLink({ ...give(named, 2, 'hand-1', 'axe'), size: 3 })
-  const loaded = applySetup(restore(null), encodeSetup(party), restore)
-  assert.equal(encodeSetup(loaded), encodeSetup(party))
-  assert.deepEqual([loaded.size, loaded.controlsHidden], [3, true])
-  assert.equal(loaded.members[0].survivor, 'Zoë 🧟')
-  assert.deepEqual(slots(loaded, 2), { 'hand-1': 'axe' })
-
+test('a board link carries the setup to a browser with nothing saved', () => {
   const restoreOne = (saved) => restoreBoard(saved, GAMES)
   const board = stampLink(placeCard(restoreOne(null), 'hand-1', 'axe'))
   assert.deepEqual(applySetup(restoreOne(null), encodeSetup(board), restoreOne), { ...board, controlsHidden: true })
 })
 
-test('reloading a link keeps later changes, and only a newer link replaces them', () => {
+// Party links copied before partyCode.js held the party as JSON.
+const oldLink = (party) => toBase64Url(new TextEncoder().encode(JSON.stringify(party)))
+
+test('an old party link still loads, and only a newer one replaces later changes', () => {
   const first = stampLink(restore(null))
-  const link = encodeSetup(first)
+  const link = oldLink(first)
   const changed = give(applySetup(restore(null), link, restore), 0, 'hand-1', 'axe')
   assert.equal(applySetup(changed, link, restore), changed)
   assert.equal(applySetup(changed, 'damaged', restore), changed)
-  const newer = encodeSetup(stampLink(give(first, 0, 'hand-1', 'gun')))
+  const newer = oldLink(stampLink(give(first, 0, 'hand-1', 'gun')))
   const updated = applySetup(changed, newer, restore)
   assert.deepEqual(slots(updated, 0), { 'hand-1': 'gun' })
   assert.equal(applySetup(updated, link, restore), updated)
