@@ -68,21 +68,16 @@ function TextCard({ card }) {
 }
 
 // The frame has the proportions of a real card, whether it holds an image or text.
-export default function CardFace({ card, showSource = false }) {
+export default function CardFace({ card, lazy = false }) {
   return (
-    <div className="card-item">
-      <div className="card-frame">
-        {card.image ? (
-          <img
-            className="card-image" src={card.image} alt={card.name}
-            loading={showSource ? 'lazy' : 'eager'}
-          />
-        ) : (
-          <TextCard card={card} />
-        )}
-      </div>
-      {showSource && (
-        <p className="card-source">{card.expansion}, {card.deck} ×{card.quantity}</p>
+    <div className="card-frame">
+      {card.image ? (
+        <img
+          className="card-image" src={card.image} alt={card.name}
+          loading={lazy ? 'lazy' : 'eager'}
+        />
+      ) : (
+        <TextCard card={card} />
       )}
     </div>
   )

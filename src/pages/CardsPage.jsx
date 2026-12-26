@@ -1,7 +1,7 @@
-import CardFace from '../components/CardFace.jsx'
+import CardTile from '../components/CardTile.jsx'
 import Select from '../components/Select.jsx'
-import { CARDS, GAME_NAMES } from '../lib/cardData.js'
-import { filterCards, uniqueValues } from '../lib/cards.js'
+import { CARD_GROUPS, CARDS, GAME_NAMES } from '../lib/cardData.js'
+import { filterCards, filterGroups, uniqueValues } from '../lib/cards.js'
 import { replaceHash } from '../lib/useHash.js'
 
 const TEXT_FILTERS = ['search', 'game', 'expansion', 'deck', 'type']
@@ -25,7 +25,7 @@ export default function CardsPage({ query }) {
 
   const inGame = filterCards(CARDS, { game: filters.game })
   const inExpansion = filterCards(inGame, { expansion: filters.expansion })
-  const shown = filterCards(CARDS, filters)
+  const shown = filterGroups(CARD_GROUPS, filters)
   const filtered = Object.values(filters).some(Boolean)
 
   return (
@@ -88,7 +88,9 @@ export default function CardsPage({ query }) {
         <p className="empty">No cards match. Try a shorter search or clear the filters.</p>
       ) : (
         <ul className="card-grid">
-          {shown.map((card) => <li key={card.id}><CardFace card={card} showSource /></li>)}
+          {shown.map((group) => (
+            <li key={`${group.id} ${group.match.id}`}><CardTile group={group} /></li>
+          ))}
         </ul>
       )}
     </>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { filterCards, uniqueValues } from '../lib/cards.js'
-import CardFace from './CardFace.jsx'
+import { filterGroups, groupPrintings, uniqueValues } from '../lib/cards.js'
+import CardTile from './CardTile.jsx'
 import Select from './Select.jsx'
 
 export default function CardPicker({ title, cards, onPick, onClose }) {
@@ -8,7 +8,7 @@ export default function CardPicker({ title, cards, onPick, onClose }) {
   const [search, setSearch] = useState('')
   const [expansion, setExpansion] = useState('')
   const [type, setType] = useState('')
-  const shown = filterCards(cards, { search, expansion, type })
+  const shown = filterGroups(groupPrintings(cards), { search, expansion, type })
 
   useEffect(() => {
     const element = dialog.current
@@ -44,14 +44,8 @@ export default function CardPicker({ title, cards, onPick, onClose }) {
         <p className="empty">No cards match. Try a shorter search.</p>
       ) : (
         <ul className="card-grid picker-grid">
-          {shown.map((card) => (
-            <li key={card.id}>
-              <CardFace card={card} showSource />
-              <button
-                type="button" className="cover" onClick={() => onPick(card.id)}
-                aria-label={`${card.name}, ${card.expansion}, ${card.deck}`}
-              />
-            </li>
+          {shown.map((group) => (
+            <li key={`${group.id} ${group.match.id}`}><CardTile group={group} onPick={onPick} /></li>
           ))}
         </ul>
       )}
