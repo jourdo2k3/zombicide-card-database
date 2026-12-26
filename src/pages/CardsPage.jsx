@@ -35,9 +35,15 @@ function menuOptions({ game, expansion, hideWounds }) {
   }
 }
 
-function FilterTags({ label, options, selected, onToggle }) {
+// With onAll, an "All" tag comes first and is lit while nothing is picked.
+function FilterTags({ label, options, selected, onToggle, onAll }) {
   return (
     <div className="filter-tags" role="group" aria-label={label}>
+      {onAll && (
+        <button type="button" className="tag" aria-pressed={selected.length === 0} onClick={onAll}>
+          All
+        </button>
+      )}
       {options.map((option) => (
         <button
           key={option} type="button" className="tag" aria-pressed={selected.includes(option)}
@@ -92,7 +98,7 @@ export default function CardsPage({ query }) {
         {expansions.length > 0 && (
           <FilterTags
             label="Expansion" options={expansions} selected={filters.expansion}
-            onToggle={toggleExpansion}
+            onToggle={toggleExpansion} onAll={() => update({ expansion: [] })}
           />
         )}
         <label className="check">
