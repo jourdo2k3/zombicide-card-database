@@ -72,7 +72,7 @@ export function readCards(csvText) {
 
 export const uniqueValues = (cards, pick) => [...new Set(cards.flatMap(pick))].sort()
 
-const searchable = (value) =>
+export const searchable = (value) =>
   value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
 export function filterCards(cards, filters) {
