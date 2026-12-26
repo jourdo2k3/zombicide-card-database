@@ -81,8 +81,8 @@ main h1 { font-size: 2.4rem; margin-bottom: 18px; }
 
 /* Cards. Text is sized from the card's width, so a card looks the same at any size. */
 .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
-.card-grid > li { position: relative; display: grid; }
-.card-item { min-width: 0; }
+.card-tile { min-width: 0; }
+.card-spot { position: relative; }
 .card-frame { width: 100%; aspect-ratio: var(--card-ratio); container-type: inline-size; }
 .card {
   --kind: var(--other);
@@ -110,7 +110,18 @@ main h1 { font-size: 2.4rem; margin-bottom: 18px; }
 .ammo { padding: 0 0.35em; border-radius: 0.25em; background: var(--tag-ink); color: var(--tag); font-weight: 600; font-size: 0.9em; }
 /* A scan with slightly different proportions is shown whole, never cropped or stretched. */
 .card-image { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 5cqw; }
-.card-source { padding-top: 6px; font-size: 0.85em; line-height: 1.3; color: var(--muted); }
+.tags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 6px; }
+.tags-label { font-size: 0.8em; font-weight: 600; color: var(--hazard); }
+.tag {
+  min-height: 24px; padding: 1px 7px; border: 1px solid var(--line); border-radius: 4px;
+  background: var(--raised); font-size: 0.8em; line-height: 1.3;
+}
+.tag:hover, .tag[aria-pressed='true'] { background: var(--tag); border-color: var(--tag); color: var(--tag-ink); }
+.tags[data-starter='true'] .tag { border-color: var(--hazard); color: var(--hazard); }
+.tags[data-starter='true'] .tag:hover, .tags[data-starter='true'] .tag[aria-pressed='true'] {
+  background: var(--hazard); color: var(--tag-ink);
+}
+.copies { margin-top: 5px; font-size: 0.85em; line-height: 1.3; color: var(--muted); }
 .cover { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; border-radius: 4px; background: transparent; }
 .cover:hover { box-shadow: 0 0 0 3px var(--hazard); }
 

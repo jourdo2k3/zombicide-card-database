@@ -30,6 +30,8 @@ Edit or replace `src/data/cards.csv`, keeping the column names. Nothing else nee
 
 A card with two ways to attack is two rows with the same game, expansion, deck and name. The site shows them as one card.
 
+The same card in several decks or expansions is one row for each. Rows that match in game, name, stats and text show as one card, with a tag for each expansion and separate Starter tags. Pointing at a tag shows that printing's picture and number of copies. A card whose stats or text differ stays separate.
+
 ## Add card images
 
 Put images (PNG, JPG or WebP) in `card-images/`, in this layout:

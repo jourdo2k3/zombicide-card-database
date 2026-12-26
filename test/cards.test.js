@@ -4,7 +4,9 @@ import test from 'node:test'
 import { getGame, GAMES } from '../src/data/games.js'
 import { cardIdFromImagePath } from '../src/lib/cardId.js'
 import { assignImages } from '../src/lib/cardImages.js'
-import { filterCards, readCards } from '../src/lib/cards.js'
+import {
+  filterCards, filterGroups, groupPrintings, printingLabel, readCards,
+} from '../src/lib/cards.js'
 import { parseCsv } from '../src/lib/csv.js'
 
 const csv = readFileSync(new URL('../src/data/cards.csv', import.meta.url), 'utf8')
@@ -52,6 +54,43 @@ test('a card without an image borrows one from an identical card', () => {
   assert.deepEqual(imageOf('2nd Edition/Core Box/Starter/Fire Axe.png'), { image: 'axe', borrowed: true })
   assert.equal(imageOf('Undead or Alive/Gears and Guns/Classic/Chainsaw.png'), undefined)
   assert.equal(imageOf('2nd Edition/Core Box/Epic/Gunblade.png'), undefined)
+})
+
+const groups = groupPrintings(cards)
+const findGroups = (filters) => filterGroups(groups, filters)
+
+test('identical cards share one entry, and every printing is kept', () => {
+  const ids = groups.flatMap((group) => group.printings.map((card) => card.id))
+  assert.deepEqual(ids.sort(), cards.map((card) => card.id).sort())
+
+  const [axe, ...others] = findGroups({ search: 'fire axe' })
+  assert.equal(others.length, 0)
+  const decks = axe.printings.map((card) => card.deck)
+  assert.equal(decks.indexOf('Starter'), decks.lastIndexOf('Advanced') + 1)
+  assert.equal(axe.match.deck, 'Advanced')
+})
+
+test('cards that differ between games or expansions stay apart', () => {
+  assert.deepEqual(
+    findGroups({ search: 'chainsaw' }).map((group) => group.match.game).sort(),
+    ['2nd Edition', 'Undead or Alive'],
+  )
+  assert.equal(findGroups({ search: 'colt saa' }).length, 2)
+})
+
+test('filters find a card by any printing and show that printing', () => {
+  const [axe] = findGroups({ search: 'fire axe', expansion: 'PariZ', deck: 'Starter' })
+  assert.equal(axe.match.id, '2nd-edition/pariz/starter/fire-axe')
+  // Rio Z Janeiro has the Fire Axe, but only as a starter card.
+  assert.equal(findGroups({ search: 'fire axe', expansion: 'Rio Z Janeiro', deck: 'Advanced' }).length, 0)
+})
+
+test('tags name the deck only when an expansion has the card in two', () => {
+  const [{ printings }] = findGroups({ search: 'flashlight' })
+  const labels = printings.map((card) => printingLabel(card, printings))
+  assert.equal(new Set(labels).size, labels.length)
+  assert.ok(labels.includes('Core Box'))
+  assert.ok(labels.includes('Fort Hendrix Military'))
 })
 
 test('games.js and the card list use the same game names', () => {
