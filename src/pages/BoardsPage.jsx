@@ -1,10 +1,36 @@
 import { useState } from 'react'
 import { boardHash, partyHash, toBoardId } from '../lib/routes.js'
-import { savedBoards, savedParties } from '../lib/useBoard.js'
+import { savedList } from '../lib/useBoard.js'
 
-function OpenForm({ label, button, toHash }) {
+const KINDS = {
+  party: { noun: 'party', toHash: partyHash },
+  board: { noun: 'one-Survivor board', toHash: boardHash },
+}
+
+function SavedBoard({ item, latest }) {
+  const { toHash } = KINDS[item.kind]
+  const names = item.names.join(', ').toUpperCase()
+  return (
+    <li>
+      <a className="saved-board" data-latest={latest} href={toHash(item.id)}>
+        <strong>{item.id}</strong>
+        <span>
+          {item.kind === 'party' ? `Party of ${item.size}` : 'One Survivor'}
+          {names && `: ${names}`}
+        </span>
+        {latest && <em>Last opened</em>}
+      </a>
+    </li>
+  )
+}
+
+function NewForm({ kind, label, saved }) {
   const [name, setName] = useState('')
   const id = toBoardId(name)
+  const { noun, toHash } = KINDS[kind]
+  const matches = saved.filter((item) => item.id === id)
+  const existing = matches.find((item) => item.kind === kind)
+  const other = matches.find((item) => item.kind !== kind)
   return (
     <form
       className="open-board"
@@ -17,28 +43,24 @@ function OpenForm({ label, button, toHash }) {
         <span>{label}</span>
         <input value={name} onChange={(event) => setName(event.target.value)} />
       </label>
-      <button type="submit" className="button" disabled={!id}>{button}</button>
+      <button type="submit" className="button" disabled={!id}>
+        {existing ? `Open saved ${kind}` : `Start new ${kind}`}
+      </button>
+      <p role="status">
+        {existing && `You already have a ${noun} called ${id}. This opens it with its cards.`}
+        {!existing && other && (
+          <>
+            This starts an empty {noun}. You also have a {KINDS[other.kind].noun} called {id}:{' '}
+            <a href={KINDS[other.kind].toHash(id)}>open that instead</a>.
+          </>
+        )}
+      </p>
     </form>
   )
 }
 
-function SavedList({ title, items, toHash }) {
-  if (items.length === 0) return null
-  return (
-    <>
-      <h3>{title}</h3>
-      <ul className="board-list">
-        {items.map(({ id, names }) => (
-          <li key={id}><a href={toHash(id)}>{id}</a>{names && ` (${names.toUpperCase()})`}</li>
-        ))}
-      </ul>
-    </>
-  )
-}
-
 export default function BoardsPage() {
-  const [parties] = useState(savedParties)
-  const [boards] = useState(savedBoards)
+  const [saved] = useState(savedList)
 
   return (
     <div className="boards">
@@ -47,18 +69,23 @@ export default function BoardsPage() {
         Boards show inventories on a see-through page, ready to lay over your stream.
       </p>
 
-      <section>
-        <h2>Whole party</h2>
-        <p>Up to 6 Survivors on one page, so OBS needs only one source.</p>
-        <OpenForm label="Party name" button="Open party" toHash={partyHash} />
-        <SavedList title="Parties saved in this browser" items={parties} toHash={partyHash} />
-      </section>
+      {saved.length > 0 && (
+        <section>
+          <h2>Open a saved board</h2>
+          <p>Boards save by themselves in this browser. Pick one to carry on where you left off.</p>
+          <ul className="saved-boards">
+            {saved.map((item, i) => (
+              <SavedBoard key={item.key} item={item} latest={i === 0 && item.opened > 0} />
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section>
-        <h2>One Survivor</h2>
-        <p>One Survivor on a page. Each one is a separate source in OBS.</p>
-        <OpenForm label="Board name" button="Open board" toHash={boardHash} />
-        <SavedList title="Boards saved in this browser" items={boards} toHash={boardHash} />
+        <h2>Start a new board</h2>
+        <p>A new name starts with no cards. A party keeps up to 6 Survivors in one OBS source.</p>
+        <NewForm kind="party" label="Name for the new party" saved={saved} />
+        <NewForm kind="board" label="Name for one Survivor's board" saved={saved} />
       </section>
 
       <section>
