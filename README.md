@@ -47,7 +47,14 @@ A card printed in several decks or expansions needs only one image. A card witho
 
 ## Change the inventory slots
 
-`src/data/games.js` sets the slots for each game. **The current slot counts are placeholders, not official rules.** Check them against the rulebooks.
+`src/data/games.js` sets the slots for each game:
+
+| Game | Hands | Backpack | With Hoard |
+| --- | --- | --- | --- |
+| 2nd Edition | 2 | 3 | 5 in the backpack |
+| Undead or Alive | 3 | 3 | No Hoard switch |
+
+The **Hoard** switch in the board's controls adds the 2 extra backpack slots. If you switch it off while those slots hold cards, they stay until you move or remove the cards. To offer the switch in another game, add `hoardSlots: 2` to its backpack.
 
 ## Use a board in OBS
 
