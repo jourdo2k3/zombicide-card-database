@@ -3,32 +3,26 @@ import { filterGroups, groupPrintings, uniqueValues } from '../lib/cards.js'
 import CardTile from './CardTile.jsx'
 import Select from './Select.jsx'
 
+// Opens in the space below a board, so it never covers the cards on stream.
 export default function CardPicker({ title, cards, onPick, onClose }) {
-  const dialog = useRef(null)
+  const searchBox = useRef(null)
   const [search, setSearch] = useState('')
   const [expansion, setExpansion] = useState('')
   const [type, setType] = useState('')
   const shown = filterGroups(groupPrintings(cards), { search, expansion, type })
 
-  useEffect(() => {
-    const element = dialog.current
-    element.showModal()
-    return () => element.close()
-  }, [])
+  useEffect(() => searchBox.current.focus(), [])
 
   return (
-    <dialog
-      ref={dialog} className="picker" aria-label={title}
-      onCancel={(event) => {
-        event.preventDefault()
-        onClose()
-      }}
+    <section
+      className="picker" aria-label={title}
+      onKeyDown={(event) => event.key === 'Escape' && onClose()}
     >
       <div className="picker-bar">
         <h2>{title}</h2>
         <label className="field field-search">
           <span>Search</span>
-          <input type="search" autoFocus value={search} onChange={(e) => setSearch(e.target.value)} />
+          <input ref={searchBox} type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
         </label>
         <Select
           label="Expansion" anyLabel="All expansions" value={expansion} onChange={setExpansion}
@@ -49,6 +43,6 @@ export default function CardPicker({ title, cards, onPick, onClose }) {
           ))}
         </ul>
       )}
-    </dialog>
+    </section>
   )
 }

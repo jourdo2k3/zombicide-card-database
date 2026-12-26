@@ -44,6 +44,7 @@ export default function BoardPage({ boardId, setup }) {
   }
 
   const clickSlot = (slotId) => {
+    setPicking(null)
     if (selected === slotId) setSelected(null)
     else if (selected) {
       change(moveCard(board, selected, slotId))
@@ -59,7 +60,7 @@ export default function BoardPage({ boardId, setup }) {
   }
 
   return (
-    <div className="board" data-editing={editing} onClick={editing ? undefined : () => setHidden(false)}>
+    <div className="board" data-picking={picking !== null} onClick={editing ? undefined : () => setHidden(false)}>
       {!editing && (
         <button type="button" className="show-controls" onClick={() => setHidden(false)}>
           Show controls
@@ -121,7 +122,7 @@ export default function BoardPage({ boardId, setup }) {
         )}
       </div>
 
-      {editing && (
+      {editing && !picking && (
         <div className="controls">
           <label className="field">
             <span>Survivor</span>
@@ -182,6 +183,7 @@ export default function BoardPage({ boardId, setup }) {
 
       {picking && (
         <CardPicker
+          key={picking.slotId ?? 'in play'}
           title={picking.inPlay ? `Add to ${game.inPlay.label.toLowerCase()}` : 'Choose a card'}
           cards={gameCards.filter((card) => goesInPlay(card) === Boolean(picking.inPlay))}
           onPick={pick}

@@ -46,6 +46,7 @@ export function fitParty({ width, height, count, inventories }) {
         best = {
           score, columns, stacked, cardWidth,
           memberWidth: memberWidth * cardWidth, memberHeight: memberHeight * cardWidth,
+          height: (lines * memberHeight + (lines - 1) * SIZES.memberGap) * cardWidth,
         }
       }
     }

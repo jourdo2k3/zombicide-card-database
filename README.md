@@ -64,13 +64,15 @@ There are two kinds of board, both opened from the Player boards page:
 
 | Board | Address | OBS source size |
 | --- | --- | --- |
-| Whole party, 1 to 6 Survivors | `#/party/your-name` | 1920 × 1080 |
+| Whole party, 1 to 6 Survivors | `#/party/your-name` | 1920 × 1080, or 1920 × 1400 for 5 or 6 |
 | One Survivor | `#/board/your-name` | 1280 × 680 |
 
 1. Open a party or board in your browser and set it up.
 2. Choose **Copy OBS link**. The link carries the whole setup.
 3. In OBS, add a Browser source and paste the link as the URL. It opens with the controls hidden.
 4. To change it during a stream, right-click the source, choose **Interact** and click the page to show the controls. Choose **Hide controls** when done.
+
+The controls and the card list open below the boards, never over them. To keep them off a party's stream, crop the bottom of the source in the scene. The controls say how many pixels to crop.
 
 To move a card, click it and then click another slot. If that slot is full, the two cards swap. On a party board this also works between Survivors.
 

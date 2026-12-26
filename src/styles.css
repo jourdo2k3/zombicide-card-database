@@ -127,15 +127,16 @@ main h1 { font-size: 2.4rem; margin-bottom: 18px; }
 /* Player board. It scrolls inside itself because OBS hides page overflow.
    The controls sit below, so showing them leaves the cards in place. */
 .board { display: flex; flex-direction: column; height: 100vh; }
-.board .strip { flex: 1; min-height: 0; overflow: auto; scrollbar-width: none; }
+.board .strip { flex: 1 1 auto; min-height: 0; overflow: auto; scrollbar-width: none; }
 .show-controls { position: absolute; opacity: 0; pointer-events: none; }
 .show-controls:focus-visible { opacity: 1; z-index: 1; }
 .controls {
   display: flex; flex-wrap: wrap; align-items: end; gap: 8px 10px;
   padding: 10px 12px; background: var(--ground);
 }
-.hint { align-self: center; }
-.hint[data-shown='false'], .nameplate[data-empty='true'] { visibility: hidden; }
+.board[data-picking='true'] .strip { flex-grow: 0; }
+.board .picker { flex: 1 0 45%; }
+.nameplate[data-empty='true'] { visibility: hidden; }
 .warning { flex-basis: 100%; color: var(--hazard); }
 
 /* The strip fills the width of the source, so text grows with it. */
@@ -182,10 +183,19 @@ main h1 { font-size: 2.4rem; margin-bottom: 18px; }
 
 /* Party board. partyLayout.js picks --card, the card width that makes everyone fit,
    and every other size follows from it. */
-.party { display: flex; flex-direction: column; height: 100vh; padding: 8px; gap: 8px; overflow: hidden; }
-.party .controls { margin: 0 -8px -8px; }
-.party[data-editing='false'] .controls { visibility: hidden; }
-.party-stage { flex: 1; min-height: 0; }
+.party { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+.party-panel, .party .picker { flex: 1; min-height: 0; margin: 0 -8px -8px; }
+.party-panel { overflow: auto; background: var(--ground); }
+.party-status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: 40px; padding: 0 12px; }
+.party-status .button { min-height: 34px; padding: 2px 12px; }
+.party-members { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 8px 24px; padding: 8px 12px; }
+.party-members li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.party-members li > input {
+  flex: 0 1 200px; min-width: 90px; min-height: 40px; padding: 6px 10px;
+  background: var(--raised); border: 1px solid var(--line); border-radius: 4px;
+}
+.party-crop { padding: 4px 12px 10px; color: var(--muted); font-size: 0.9rem; }
+.party .slot[data-selected='true'] .cover { box-shadow: 0 0 0 3px var(--hazard); }
 .party-grid { display: grid; gap: var(--memberGap); font-size: calc(var(--card) * 0.1); }
 .party-member { display: flex; flex-direction: column; min-width: 0; }
 .party-name { height: var(--name); display: flex; align-items: start; gap: 0.6em; }
@@ -194,21 +204,11 @@ main h1 { font-size: 2.4rem; margin-bottom: 18px; }
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .party-name h2 { padding: 0.08em 0.4em; font-size: 1.9em; color: var(--hazard); }
-.party-name > input, .party-name > label, .party-name > button {
-  height: 1.9em; padding: 0 0.5em; border: 1px solid var(--line); border-radius: 0.25em;
-  background: var(--raised); font-size: 1.2em; white-space: nowrap;
-}
-.party-name > input { flex: 0 1 11em; min-width: 0; color: var(--hazard); font-weight: 600; }
-.party-name > label { display: flex; align-items: center; gap: 0.35em; }
-.party-name > label input { width: 1em; height: 1em; margin: 0; accent-color: var(--hazard); }
 .party-group h3 { height: 1.35em; padding: 0 0.5em; font-size: 1.05em; font-weight: 600; line-height: 1.35; margin-bottom: 0.17em; }
 .party-row { display: flex; gap: var(--groupGap); }
 .party-row + .party-row { margin-top: var(--gap); }
 .party-slots { display: flex; gap: var(--gap); }
 .party-slots .slot { width: var(--card); }
-.party .slot-actions { min-height: 100%; }
-.party .slot-actions p { display: none; }
-.party .slot-actions .button { min-height: 28px; padding: 0 4px; }
 /* Taking no width of its own keeps a long list from widening the column. */
 .party-strip { width: 0; min-width: 100%; height: var(--strip); margin-top: var(--gap); display: flex; gap: 0.4em; }
 .party-strip li {
@@ -216,16 +216,15 @@ main h1 { font-size: 2.4rem; margin-bottom: 18px; }
   border-radius: 0.25em; background: var(--tag); color: var(--tag-ink); font-size: 1.15em; font-weight: 600;
 }
 .party-strip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.party-strip button { padding: 0 0.3em; border: 0; background: none; font-weight: 700; }
 
-.picker {
-  width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
-  background: var(--ground); color: var(--text); overflow: auto;
-}
+.picker { display: flex; flex-direction: column; min-height: 0; background: var(--ground); }
 .picker-bar {
-  position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: end; gap: 10px;
-  padding: 10px 14px; background: var(--ground); border-bottom: 1px solid var(--line);
+  display: flex; flex-wrap: wrap; align-items: end; gap: 10px;
+  padding: 8px 14px; background: var(--ground); border-bottom: 1px solid var(--line);
 }
 .picker-bar h2 { align-self: center; font-size: 1.4rem; }
-.picker-grid { padding: 14px; font-size: 14px; }
+.picker-grid {
+  flex: 1; min-height: 0; overflow: auto; align-content: start; padding: 12px 14px; font-size: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+}
 .picker .empty { padding: 32px 14px; }
