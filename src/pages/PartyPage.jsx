@@ -234,7 +234,6 @@ export default function PartyPage({ partyId, setup, code }) {
             >
               Hide controls
             </button>
-            <SiteMenu />
           </div>
 
           <div className="party-status">
@@ -319,6 +318,7 @@ export default function PartyPage({ partyId, setup, code }) {
           )}
         </div>
       )}
+      {editing && !picking && <SiteMenu />}
 
       {dragging.drag && (
         <DraggedCard {...dragging} card={cardAt(fromSlotName(dragging.drag.from))} />

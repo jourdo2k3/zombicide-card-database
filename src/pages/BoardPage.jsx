@@ -188,7 +188,6 @@ export default function BoardPage({ boardId, setup }) {
           >
             Hide controls
           </button>
-          <SiteMenu />
           <p className="hint">
             Click an empty slot to add a card. Drag a card to move or swap it, or click it to
             replace or remove it.
@@ -205,6 +204,7 @@ export default function BoardPage({ boardId, setup }) {
           )}
         </div>
       )}
+      {editing && !picking && <SiteMenu />}
 
       {dragging.drag && (
         <DraggedCard {...dragging} card={findCard(layout.slots[dragging.drag.from])} />
