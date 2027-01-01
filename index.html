@@ -1,6 +1,12 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <script>
+      // The site now lives on dm-north.com. Send GitHub Pages visitors there, keeping the # part.
+      if (location.hostname === 'jourdo2k3.github.io') {
+        location.replace('https://www.dm-north.com/zombicide-cards/' + location.hash)
+      }
+    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Browse Zombicide equipment cards and show a survivor's inventory on stream." />
